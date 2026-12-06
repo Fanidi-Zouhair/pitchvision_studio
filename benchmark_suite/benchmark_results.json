@@ -1,0 +1,1449 @@
+[
+  {
+    "model_id": "ensemble_F",
+    "label": "🔥 Ensemble F (F1+F2+F3) — Consensus Famille F (5K • Anti-Jitter)",
+    "frames_gt": {
+      "frames_n": 93,
+      "mean_px_1080": 11.61,
+      "median_px_1080": 6.13,
+      "pck5": 37.6,
+      "pck10": 76.5,
+      "vis_f1": 98.7
+    },
+    "clips_short": {
+      "avg_fps": 14.6,
+      "avg_ok_pct": 84.1,
+      "avg_reproj_px": 2.87,
+      "avg_jitter_px": 2.65,
+      "avg_gt_mean_px": 30.44,
+      "videos": {
+        "short_botola_husa_1080p.mp4": {
+          "fps": 15.5,
+          "ok_pct": 51.4,
+          "reproj_px": 4.0,
+          "jitter_px": 5.62,
+          "gt_mean_px": 31.29
+        },
+        "short_caf_raja_1080p.mp4": {
+          "fps": 15.3,
+          "ok_pct": 69.3,
+          "reproj_px": 2.44,
+          "jitter_px": 2.5,
+          "gt_mean_px": 7.7
+        },
+        "short_fcb1_720p60.mp4": {
+          "fps": 15.8,
+          "ok_pct": 96.9,
+          "reproj_px": 1.73,
+          "jitter_px": 0.11,
+          "gt_mean_px": 10.85
+        },
+        "short_fcb2_720p60.mp4": {
+          "fps": 14.7,
+          "ok_pct": 87.0,
+          "reproj_px": 2.05,
+          "jitter_px": 0.33,
+          "gt_mean_px": 11.7
+        },
+        "short_tactical_inter_arsenal_720p.mp4": {
+          "fps": 15.3,
+          "ok_pct": 100.0,
+          "reproj_px": 3.34,
+          "jitter_px": 0.32,
+          "gt_mean_px": 27.37
+        },
+        "short_veo_1080p.mp4": {
+          "fps": 10.8,
+          "ok_pct": 100.0,
+          "reproj_px": 3.67,
+          "jitter_px": 7.04,
+          "gt_mean_px": 93.75
+        }
+      }
+    },
+    "clips_lowres": {
+      "avg_fps": 16.0,
+      "avg_ok_pct": 72.6,
+      "avg_reproj_px": 1.16,
+      "avg_jitter_px": 2.9,
+      "avg_gt_mean_px": 18.12,
+      "videos": {
+        "lowres_botola_husa_480p_crf34.mp4": {
+          "fps": 16.1,
+          "ok_pct": 53.3,
+          "reproj_px": 1.71,
+          "jitter_px": 5.6,
+          "gt_mean_px": 35.21
+        },
+        "lowres_caf_raja_360p_crf35.mp4": {
+          "fps": 16.2,
+          "ok_pct": 67.5,
+          "reproj_px": 0.84,
+          "jitter_px": 2.98,
+          "gt_mean_px": 7.94
+        },
+        "lowres_fcb1_360p_crf35.mp4": {
+          "fps": 15.7,
+          "ok_pct": 96.9,
+          "reproj_px": 0.93,
+          "jitter_px": 0.11,
+          "gt_mean_px": 11.22
+        }
+      }
+    },
+    "clips_long": {
+      "avg_fps": 26.0,
+      "avg_ok_pct": 84.9,
+      "avg_reproj_px": 3.37,
+      "avg_jitter_px": 8.26,
+      "avg_gt_mean_px": null,
+      "videos": {
+        "long_botola_husa_60s.mp4": {
+          "fps": 27.0,
+          "ok_pct": 76.7,
+          "reproj_px": 3.92,
+          "jitter_px": 17.08,
+          "gt_mean_px": null
+        },
+        "long_caf_raja_60s.mp4": {
+          "fps": 27.4,
+          "ok_pct": 78.0,
+          "reproj_px": 3.02,
+          "jitter_px": 7.45,
+          "gt_mean_px": null
+        },
+        "long_tactical_inter_arsenal_60s.mp4": {
+          "fps": 23.6,
+          "ok_pct": 100.0,
+          "reproj_px": 3.18,
+          "jitter_px": 0.25,
+          "gt_mean_px": null
+        }
+      }
+    }
+  },
+  {
+    "model_id": "model_F1",
+    "label": "🆕 Model F1 — RepViT-M0.9 + FPN + SafeGAU (5K • 512×288)",
+    "frames_gt": {
+      "frames_n": 93,
+      "mean_px_1080": 13.1,
+      "median_px_1080": 8.07,
+      "pck5": 25.8,
+      "pck10": 64.1,
+      "vis_f1": 98.2
+    },
+    "clips_short": {
+      "avg_fps": 52.3,
+      "avg_ok_pct": 86.3,
+      "avg_reproj_px": 3.53,
+      "avg_jitter_px": 4.61,
+      "avg_gt_mean_px": 32.18,
+      "videos": {
+        "short_botola_husa_1080p.mp4": {
+          "fps": 52.6,
+          "ok_pct": 63.3,
+          "reproj_px": 5.39,
+          "jitter_px": 14.9,
+          "gt_mean_px": 40.81
+        },
+        "short_caf_raja_1080p.mp4": {
+          "fps": 57.4,
+          "ok_pct": 70.7,
+          "reproj_px": 3.22,
+          "jitter_px": 0.86,
+          "gt_mean_px": 8.46
+        },
+        "short_fcb1_720p60.mp4": {
+          "fps": 54.1,
+          "ok_pct": 96.9,
+          "reproj_px": 2.46,
+          "jitter_px": 0.3,
+          "gt_mean_px": 11.39
+        },
+        "short_fcb2_720p60.mp4": {
+          "fps": 54.3,
+          "ok_pct": 87.0,
+          "reproj_px": 2.92,
+          "jitter_px": 1.71,
+          "gt_mean_px": 13.0
+        },
+        "short_tactical_inter_arsenal_720p.mp4": {
+          "fps": 58.6,
+          "ok_pct": 100.0,
+          "reproj_px": 3.77,
+          "jitter_px": 0.31,
+          "gt_mean_px": 27.8
+        },
+        "short_veo_1080p.mp4": {
+          "fps": 36.6,
+          "ok_pct": 100.0,
+          "reproj_px": 3.41,
+          "jitter_px": 9.59,
+          "gt_mean_px": 91.61
+        }
+      }
+    },
+    "clips_lowres": {
+      "avg_fps": 75.7,
+      "avg_ok_pct": 76.5,
+      "avg_reproj_px": 1.51,
+      "avg_jitter_px": 6.11,
+      "avg_gt_mean_px": 21.79,
+      "videos": {
+        "lowres_botola_husa_480p_crf34.mp4": {
+          "fps": 74.2,
+          "ok_pct": 61.9,
+          "reproj_px": 2.17,
+          "jitter_px": 15.05,
+          "gt_mean_px": 44.87
+        },
+        "lowres_caf_raja_360p_crf35.mp4": {
+          "fps": 76.8,
+          "ok_pct": 70.7,
+          "reproj_px": 1.08,
+          "jitter_px": 2.98,
+          "gt_mean_px": 8.53
+        },
+        "lowres_fcb1_360p_crf35.mp4": {
+          "fps": 76.0,
+          "ok_pct": 96.9,
+          "reproj_px": 1.29,
+          "jitter_px": 0.31,
+          "gt_mean_px": 11.97
+        }
+      }
+    },
+    "clips_long": {
+      "avg_fps": 56.7,
+      "avg_ok_pct": 82.6,
+      "avg_reproj_px": 4.06,
+      "avg_jitter_px": 6.32,
+      "avg_gt_mean_px": null,
+      "videos": {
+        "long_botola_husa_60s.mp4": {
+          "fps": 52.4,
+          "ok_pct": 73.9,
+          "reproj_px": 4.59,
+          "jitter_px": 13.89,
+          "gt_mean_px": null
+        },
+        "long_caf_raja_60s.mp4": {
+          "fps": 65.8,
+          "ok_pct": 73.9,
+          "reproj_px": 3.8,
+          "jitter_px": 4.79,
+          "gt_mean_px": null
+        },
+        "long_tactical_inter_arsenal_60s.mp4": {
+          "fps": 52.0,
+          "ok_pct": 100.0,
+          "reproj_px": 3.78,
+          "jitter_px": 0.27,
+          "gt_mean_px": null
+        }
+      }
+    }
+  },
+  {
+    "model_id": "model_F3",
+    "label": "🆕 Model F3 — ConvNeXt-Tiny + FPN + SafeGAU (5K • 512×288)",
+    "frames_gt": {
+      "frames_n": 93,
+      "mean_px_1080": 13.15,
+      "median_px_1080": 7.54,
+      "pck5": 28.4,
+      "pck10": 65.1,
+      "vis_f1": 98.8
+    },
+    "clips_short": {
+      "avg_fps": 28.0,
+      "avg_ok_pct": 83.7,
+      "avg_reproj_px": 3.5,
+      "avg_jitter_px": 4.46,
+      "avg_gt_mean_px": 38.74,
+      "videos": {
+        "short_botola_husa_1080p.mp4": {
+          "fps": 30.9,
+          "ok_pct": 52.5,
+          "reproj_px": 4.64,
+          "jitter_px": 4.82,
+          "gt_mean_px": 31.71
+        },
+        "short_caf_raja_1080p.mp4": {
+          "fps": 30.9,
+          "ok_pct": 67.5,
+          "reproj_px": 3.06,
+          "jitter_px": 12.75,
+          "gt_mean_px": 9.07
+        },
+        "short_fcb1_720p60.mp4": {
+          "fps": 31.6,
+          "ok_pct": 96.9,
+          "reproj_px": 2.5,
+          "jitter_px": 0.93,
+          "gt_mean_px": 12.35
+        },
+        "short_fcb2_720p60.mp4": {
+          "fps": 30.6,
+          "ok_pct": 87.6,
+          "reproj_px": 2.95,
+          "jitter_px": 1.88,
+          "gt_mean_px": 12.54
+        },
+        "short_tactical_inter_arsenal_720p.mp4": {
+          "fps": 26.2,
+          "ok_pct": 100.0,
+          "reproj_px": 4.08,
+          "jitter_px": 0.35,
+          "gt_mean_px": 28.86
+        },
+        "short_veo_1080p.mp4": {
+          "fps": 17.9,
+          "ok_pct": 97.8,
+          "reproj_px": 3.77,
+          "jitter_px": 6.03,
+          "gt_mean_px": 137.93
+        }
+      }
+    },
+    "clips_lowres": {
+      "avg_fps": 29.8,
+      "avg_ok_pct": 72.0,
+      "avg_reproj_px": 1.46,
+      "avg_jitter_px": 5.74,
+      "avg_gt_mean_px": 23.12,
+      "videos": {
+        "lowres_botola_husa_480p_crf34.mp4": {
+          "fps": 27.9,
+          "ok_pct": 50.6,
+          "reproj_px": 2.0,
+          "jitter_px": 4.1,
+          "gt_mean_px": 47.19
+        },
+        "lowres_caf_raja_360p_crf35.mp4": {
+          "fps": 30.4,
+          "ok_pct": 68.5,
+          "reproj_px": 1.08,
+          "jitter_px": 11.8,
+          "gt_mean_px": 9.42
+        },
+        "lowres_fcb1_360p_crf35.mp4": {
+          "fps": 31.2,
+          "ok_pct": 96.9,
+          "reproj_px": 1.3,
+          "jitter_px": 1.32,
+          "gt_mean_px": 12.75
+        }
+      }
+    },
+    "clips_long": {}
+  },
+  {
+    "model_id": "model_F2",
+    "label": "🆕 Model F2 — RepViT-M1.5 + FPN + SafeGAU (5K • 512×288)",
+    "frames_gt": {
+      "frames_n": 93,
+      "mean_px_1080": 13.7,
+      "median_px_1080": 8.41,
+      "pck5": 22.7,
+      "pck10": 60.4,
+      "vis_f1": 98.5
+    },
+    "clips_short": {
+      "avg_fps": 36.3,
+      "avg_ok_pct": 84.2,
+      "avg_reproj_px": 3.76,
+      "avg_jitter_px": 3.03,
+      "avg_gt_mean_px": 38.29,
+      "videos": {
+        "short_botola_husa_1080p.mp4": {
+          "fps": 36.5,
+          "ok_pct": 48.6,
+          "reproj_px": 5.73,
+          "jitter_px": 3.36,
+          "gt_mean_px": 31.25
+        },
+        "short_caf_raja_1080p.mp4": {
+          "fps": 35.1,
+          "ok_pct": 73.1,
+          "reproj_px": 3.05,
+          "jitter_px": 8.33,
+          "gt_mean_px": 8.53
+        },
+        "short_fcb1_720p60.mp4": {
+          "fps": 39.8,
+          "ok_pct": 96.9,
+          "reproj_px": 2.69,
+          "jitter_px": 0.12,
+          "gt_mean_px": 13.3
+        },
+        "short_fcb2_720p60.mp4": {
+          "fps": 40.9,
+          "ok_pct": 87.0,
+          "reproj_px": 3.08,
+          "jitter_px": 1.37,
+          "gt_mean_px": 13.6
+        },
+        "short_tactical_inter_arsenal_720p.mp4": {
+          "fps": 36.9,
+          "ok_pct": 100.0,
+          "reproj_px": 4.15,
+          "jitter_px": 0.34,
+          "gt_mean_px": 28.89
+        },
+        "short_veo_1080p.mp4": {
+          "fps": 28.7,
+          "ok_pct": 99.8,
+          "reproj_px": 3.88,
+          "jitter_px": 4.68,
+          "gt_mean_px": 134.2
+        }
+      }
+    },
+    "clips_lowres": {
+      "avg_fps": 41.7,
+      "avg_ok_pct": 71.6,
+      "avg_reproj_px": 1.63,
+      "avg_jitter_px": 3.59,
+      "avg_gt_mean_px": 17.91,
+      "videos": {
+        "lowres_botola_husa_480p_crf34.mp4": {
+          "fps": 43.4,
+          "ok_pct": 48.9,
+          "reproj_px": 2.46,
+          "jitter_px": 3.62,
+          "gt_mean_px": 30.84
+        },
+        "lowres_caf_raja_360p_crf35.mp4": {
+          "fps": 40.9,
+          "ok_pct": 69.1,
+          "reproj_px": 1.04,
+          "jitter_px": 7.01,
+          "gt_mean_px": 9.14
+        },
+        "lowres_fcb1_360p_crf35.mp4": {
+          "fps": 40.9,
+          "ok_pct": 96.9,
+          "reproj_px": 1.39,
+          "jitter_px": 0.14,
+          "gt_mean_px": 13.75
+        }
+      }
+    },
+    "clips_long": {
+      "avg_fps": 36.9,
+      "avg_ok_pct": 77.1,
+      "avg_reproj_px": 4.05,
+      "avg_jitter_px": 3.07,
+      "avg_gt_mean_px": null,
+      "videos": {
+        "long_botola_husa_60s.mp4": {
+          "fps": 37.5,
+          "ok_pct": 61.4,
+          "reproj_px": 4.65,
+          "jitter_px": 5.11,
+          "gt_mean_px": null
+        },
+        "long_caf_raja_60s.mp4": {
+          "fps": 41.7,
+          "ok_pct": 69.9,
+          "reproj_px": 3.64,
+          "jitter_px": 3.83,
+          "gt_mean_px": null
+        },
+        "long_tactical_inter_arsenal_60s.mp4": {
+          "fps": 31.6,
+          "ok_pct": 100.0,
+          "reproj_px": 3.85,
+          "jitter_px": 0.26,
+          "gt_mean_px": null
+        }
+      }
+    }
+  },
+  {
+    "model_id": "ensemble_EDA",
+    "label": "⚡ Ensemble Rapide (E+D+A) — 3 Architectures (RepViT+SimCC+ResNet)",
+    "frames_gt": {
+      "frames_n": 93,
+      "mean_px_1080": 13.72,
+      "median_px_1080": 8.91,
+      "pck5": 21.9,
+      "pck10": 56.7,
+      "vis_f1": 98.4
+    },
+    "clips_short": {
+      "avg_fps": 28.7,
+      "avg_ok_pct": 85.0,
+      "avg_reproj_px": 3.74,
+      "avg_jitter_px": 1.34,
+      "avg_gt_mean_px": 28.34,
+      "videos": {
+        "short_botola_husa_1080p.mp4": {
+          "fps": 30.6,
+          "ok_pct": 56.1,
+          "reproj_px": 4.17,
+          "jitter_px": 5.31,
+          "gt_mean_px": 37.66
+        },
+        "short_caf_raja_1080p.mp4": {
+          "fps": 30.1,
+          "ok_pct": 67.5,
+          "reproj_px": 3.46,
+          "jitter_px": 1.17,
+          "gt_mean_px": 10.96
+        },
+        "short_fcb1_720p60.mp4": {
+          "fps": 33.6,
+          "ok_pct": 99.6,
+          "reproj_px": 2.99,
+          "jitter_px": 0.3,
+          "gt_mean_px": 15.16
+        },
+        "short_fcb2_720p60.mp4": {
+          "fps": 33.8,
+          "ok_pct": 87.0,
+          "reproj_px": 3.16,
+          "jitter_px": 0.61,
+          "gt_mean_px": 14.95
+        },
+        "short_tactical_inter_arsenal_720p.mp4": {
+          "fps": 32.0,
+          "ok_pct": 100.0,
+          "reproj_px": 3.02,
+          "jitter_px": 0.31,
+          "gt_mean_px": 28.11
+        },
+        "short_veo_1080p.mp4": {
+          "fps": 12.2,
+          "ok_pct": 100.0,
+          "reproj_px": 5.66,
+          "jitter_px": 0.37,
+          "gt_mean_px": 63.19
+        }
+      }
+    },
+    "clips_lowres": {
+      "avg_fps": 36.7,
+      "avg_ok_pct": 75.1,
+      "avg_reproj_px": 1.61,
+      "avg_jitter_px": 1.76,
+      "avg_gt_mean_px": 21.4,
+      "videos": {
+        "lowres_botola_husa_480p_crf34.mp4": {
+          "fps": 36.6,
+          "ok_pct": 59.2,
+          "reproj_px": 2.08,
+          "jitter_px": 4.39,
+          "gt_mean_px": 36.57
+        },
+        "lowres_caf_raja_360p_crf35.mp4": {
+          "fps": 37.3,
+          "ok_pct": 69.3,
+          "reproj_px": 1.29,
+          "jitter_px": 0.68,
+          "gt_mean_px": 11.51
+        },
+        "lowres_fcb1_360p_crf35.mp4": {
+          "fps": 36.2,
+          "ok_pct": 96.9,
+          "reproj_px": 1.46,
+          "jitter_px": 0.22,
+          "gt_mean_px": 16.12
+        }
+      }
+    },
+    "clips_long": {
+      "avg_fps": 30.8,
+      "avg_ok_pct": 77.8,
+      "avg_reproj_px": 3.82,
+      "avg_jitter_px": 1.4,
+      "avg_gt_mean_px": null,
+      "videos": {
+        "long_botola_husa_60s.mp4": {
+          "fps": 30.8,
+          "ok_pct": 62.1,
+          "reproj_px": 4.3,
+          "jitter_px": 2.65,
+          "gt_mean_px": null
+        },
+        "long_caf_raja_60s.mp4": {
+          "fps": 29.3,
+          "ok_pct": 71.3,
+          "reproj_px": 3.99,
+          "jitter_px": 1.3,
+          "gt_mean_px": null
+        },
+        "long_tactical_inter_arsenal_60s.mp4": {
+          "fps": 32.4,
+          "ok_pct": 100.0,
+          "reproj_px": 3.18,
+          "jitter_px": 0.24,
+          "gt_mean_px": null
+        }
+      }
+    }
+  },
+  {
+    "model_id": "ensemble_ABCDE",
+    "label": "🔥 Ensemble (A+B+C+D+E) — Consensus 5 Modèles (Anti-Jitter Max)",
+    "frames_gt": {
+      "frames_n": 93,
+      "mean_px_1080": 13.73,
+      "median_px_1080": 8.62,
+      "pck5": 23.1,
+      "pck10": 58.8,
+      "vis_f1": 98.2
+    },
+    "clips_short": {
+      "avg_fps": 15.4,
+      "avg_ok_pct": 85.7,
+      "avg_reproj_px": 3.69,
+      "avg_jitter_px": 1.91,
+      "avg_gt_mean_px": 37.9,
+      "videos": {
+        "short_botola_husa_1080p.mp4": {
+          "fps": 15.8,
+          "ok_pct": 60.0,
+          "reproj_px": 3.85,
+          "jitter_px": 8.04,
+          "gt_mean_px": 65.05
+        },
+        "short_caf_raja_1080p.mp4": {
+          "fps": 16.5,
+          "ok_pct": 67.5,
+          "reproj_px": 3.63,
+          "jitter_px": 1.6,
+          "gt_mean_px": 11.0
+        },
+        "short_fcb1_720p60.mp4": {
+          "fps": 17.6,
+          "ok_pct": 99.6,
+          "reproj_px": 2.78,
+          "jitter_px": 0.3,
+          "gt_mean_px": 17.61
+        },
+        "short_fcb2_720p60.mp4": {
+          "fps": 17.5,
+          "ok_pct": 87.0,
+          "reproj_px": 2.98,
+          "jitter_px": 0.82,
+          "gt_mean_px": 14.0
+        },
+        "short_tactical_inter_arsenal_720p.mp4": {
+          "fps": 17.7,
+          "ok_pct": 100.0,
+          "reproj_px": 2.97,
+          "jitter_px": 0.3,
+          "gt_mean_px": 27.66
+        },
+        "short_veo_1080p.mp4": {
+          "fps": 7.0,
+          "ok_pct": 100.0,
+          "reproj_px": 5.92,
+          "jitter_px": 0.38,
+          "gt_mean_px": 92.08
+        }
+      }
+    },
+    "clips_lowres": {
+      "avg_fps": 20.9,
+      "avg_ok_pct": 76.2,
+      "avg_reproj_px": 1.53,
+      "avg_jitter_px": 2.8,
+      "avg_gt_mean_px": 30.24,
+      "videos": {
+        "lowres_botola_husa_480p_crf34.mp4": {
+          "fps": 20.7,
+          "ok_pct": 62.5,
+          "reproj_px": 1.91,
+          "jitter_px": 7.27,
+          "gt_mean_px": 60.95
+        },
+        "lowres_caf_raja_360p_crf35.mp4": {
+          "fps": 20.8,
+          "ok_pct": 69.3,
+          "reproj_px": 1.22,
+          "jitter_px": 0.93,
+          "gt_mean_px": 11.32
+        },
+        "lowres_fcb1_360p_crf35.mp4": {
+          "fps": 21.2,
+          "ok_pct": 96.9,
+          "reproj_px": 1.46,
+          "jitter_px": 0.21,
+          "gt_mean_px": 18.44
+        }
+      }
+    },
+    "clips_long": {
+      "avg_fps": 17.8,
+      "avg_ok_pct": 79.7,
+      "avg_reproj_px": 3.74,
+      "avg_jitter_px": 1.8,
+      "avg_gt_mean_px": null,
+      "videos": {
+        "long_botola_husa_60s.mp4": {
+          "fps": 17.7,
+          "ok_pct": 65.6,
+          "reproj_px": 4.15,
+          "jitter_px": 3.66,
+          "gt_mean_px": null
+        },
+        "long_caf_raja_60s.mp4": {
+          "fps": 16.4,
+          "ok_pct": 73.6,
+          "reproj_px": 4.06,
+          "jitter_px": 1.52,
+          "gt_mean_px": null
+        },
+        "long_tactical_inter_arsenal_60s.mp4": {
+          "fps": 19.3,
+          "ok_pct": 100.0,
+          "reproj_px": 3.02,
+          "jitter_px": 0.23,
+          "gt_mean_px": null
+        }
+      }
+    }
+  },
+  {
+    "model_id": "model_A",
+    "label": "Model A — ResNet34 Pure Vision (23.7M)",
+    "frames_gt": {
+      "frames_n": 93,
+      "mean_px_1080": 14.58,
+      "median_px_1080": 9.01,
+      "pck5": 20.0,
+      "pck10": 54.9,
+      "vis_f1": 97.7
+    },
+    "clips_short": {
+      "avg_fps": 69.1,
+      "avg_ok_pct": 83.6,
+      "avg_reproj_px": 3.72,
+      "avg_jitter_px": 1.83,
+      "avg_gt_mean_px": 39.23,
+      "videos": {
+        "short_botola_husa_1080p.mp4": {
+          "fps": 79.6,
+          "ok_pct": 47.2,
+          "reproj_px": 3.45,
+          "jitter_px": 8.49,
+          "gt_mean_px": 96.18
+        },
+        "short_caf_raja_1080p.mp4": {
+          "fps": 73.1,
+          "ok_pct": 70.4,
+          "reproj_px": 4.0,
+          "jitter_px": 1.24,
+          "gt_mean_px": 10.88
+        },
+        "short_fcb1_720p60.mp4": {
+          "fps": 79.6,
+          "ok_pct": 96.9,
+          "reproj_px": 2.74,
+          "jitter_px": 0.16,
+          "gt_mean_px": 15.3
+        },
+        "short_fcb2_720p60.mp4": {
+          "fps": 79.4,
+          "ok_pct": 87.0,
+          "reproj_px": 3.24,
+          "jitter_px": 0.16,
+          "gt_mean_px": 14.03
+        },
+        "short_tactical_inter_arsenal_720p.mp4": {
+          "fps": 69.8,
+          "ok_pct": 100.0,
+          "reproj_px": 3.25,
+          "jitter_px": 0.35,
+          "gt_mean_px": 27.51
+        },
+        "short_veo_1080p.mp4": {
+          "fps": 33.3,
+          "ok_pct": 100.0,
+          "reproj_px": 5.61,
+          "jitter_px": 0.56,
+          "gt_mean_px": 71.46
+        }
+      }
+    },
+    "clips_lowres": {
+      "avg_fps": 81.3,
+      "avg_ok_pct": 73.0,
+      "avg_reproj_px": 1.4,
+      "avg_jitter_px": 2.0,
+      "avg_gt_mean_px": 40.53,
+      "videos": {
+        "lowres_botola_husa_480p_crf34.mp4": {
+          "fps": 85.7,
+          "ok_pct": 49.2,
+          "reproj_px": 1.58,
+          "jitter_px": 4.75,
+          "gt_mean_px": 90.86
+        },
+        "lowres_caf_raja_360p_crf35.mp4": {
+          "fps": 78.9,
+          "ok_pct": 72.8,
+          "reproj_px": 1.18,
+          "jitter_px": 1.08,
+          "gt_mean_px": 14.14
+        },
+        "lowres_fcb1_360p_crf35.mp4": {
+          "fps": 79.3,
+          "ok_pct": 96.9,
+          "reproj_px": 1.43,
+          "jitter_px": 0.16,
+          "gt_mean_px": 16.6
+        }
+      }
+    },
+    "clips_long": {
+      "avg_fps": 72.4,
+      "avg_ok_pct": 78.0,
+      "avg_reproj_px": 3.81,
+      "avg_jitter_px": 1.62,
+      "avg_gt_mean_px": null,
+      "videos": {
+        "long_botola_husa_60s.mp4": {
+          "fps": 70.2,
+          "ok_pct": 62.0,
+          "reproj_px": 3.92,
+          "jitter_px": 3.89,
+          "gt_mean_px": null
+        },
+        "long_caf_raja_60s.mp4": {
+          "fps": 74.4,
+          "ok_pct": 72.0,
+          "reproj_px": 4.31,
+          "jitter_px": 0.7,
+          "gt_mean_px": null
+        },
+        "long_tactical_inter_arsenal_60s.mp4": {
+          "fps": 72.7,
+          "ok_pct": 100.0,
+          "reproj_px": 3.2,
+          "jitter_px": 0.28,
+          "gt_mean_px": null
+        }
+      }
+    }
+  },
+  {
+    "model_id": "model_E",
+    "label": "Model E — V2 Master RepViT-M0.9 + FPN + SafeGAU (512×288)",
+    "frames_gt": {
+      "frames_n": 93,
+      "mean_px_1080": 14.66,
+      "median_px_1080": 9.74,
+      "pck5": 18.4,
+      "pck10": 51.9,
+      "vis_f1": 97.3
+    },
+    "clips_short": {
+      "avg_fps": 65.5,
+      "avg_ok_pct": 83.0,
+      "avg_reproj_px": 3.65,
+      "avg_jitter_px": 0.92,
+      "avg_gt_mean_px": 26.6,
+      "videos": {
+        "short_botola_husa_1080p.mp4": {
+          "fps": 75.0,
+          "ok_pct": 47.2,
+          "reproj_px": 4.14,
+          "jitter_px": 3.75,
+          "gt_mean_px": 32.53
+        },
+        "short_caf_raja_1080p.mp4": {
+          "fps": 74.6,
+          "ok_pct": 67.2,
+          "reproj_px": 3.7,
+          "jitter_px": 0.32,
+          "gt_mean_px": 12.11
+        },
+        "short_fcb1_720p60.mp4": {
+          "fps": 72.7,
+          "ok_pct": 96.9,
+          "reproj_px": 3.25,
+          "jitter_px": 0.14,
+          "gt_mean_px": 16.52
+        },
+        "short_fcb2_720p60.mp4": {
+          "fps": 69.3,
+          "ok_pct": 87.0,
+          "reproj_px": 3.26,
+          "jitter_px": 0.16,
+          "gt_mean_px": 16.51
+        },
+        "short_tactical_inter_arsenal_720p.mp4": {
+          "fps": 68.6,
+          "ok_pct": 100.0,
+          "reproj_px": 3.0,
+          "jitter_px": 0.33,
+          "gt_mean_px": 28.45
+        },
+        "short_veo_1080p.mp4": {
+          "fps": 32.7,
+          "ok_pct": 99.8,
+          "reproj_px": 4.53,
+          "jitter_px": 0.85,
+          "gt_mean_px": 53.5
+        }
+      }
+    },
+    "clips_lowres": {
+      "avg_fps": 76.5,
+      "avg_ok_pct": 71.4,
+      "avg_reproj_px": 1.56,
+      "avg_jitter_px": 1.41,
+      "avg_gt_mean_px": 20.78,
+      "videos": {
+        "lowres_botola_husa_480p_crf34.mp4": {
+          "fps": 80.2,
+          "ok_pct": 49.7,
+          "reproj_px": 1.73,
+          "jitter_px": 3.59,
+          "gt_mean_px": 31.82
+        },
+        "lowres_caf_raja_360p_crf35.mp4": {
+          "fps": 77.6,
+          "ok_pct": 67.5,
+          "reproj_px": 1.39,
+          "jitter_px": 0.28,
+          "gt_mean_px": 13.33
+        },
+        "lowres_fcb1_360p_crf35.mp4": {
+          "fps": 71.7,
+          "ok_pct": 96.9,
+          "reproj_px": 1.57,
+          "jitter_px": 0.36,
+          "gt_mean_px": 17.19
+        }
+      }
+    },
+    "clips_long": {
+      "avg_fps": 62.7,
+      "avg_ok_pct": 75.5,
+      "avg_reproj_px": 3.89,
+      "avg_jitter_px": 1.01,
+      "avg_gt_mean_px": null,
+      "videos": {
+        "long_botola_husa_60s.mp4": {
+          "fps": 70.4,
+          "ok_pct": 57.6,
+          "reproj_px": 4.12,
+          "jitter_px": 2.5,
+          "gt_mean_px": null
+        },
+        "long_caf_raja_60s.mp4": {
+          "fps": 64.8,
+          "ok_pct": 68.9,
+          "reproj_px": 4.34,
+          "jitter_px": 0.27,
+          "gt_mean_px": null
+        },
+        "long_tactical_inter_arsenal_60s.mp4": {
+          "fps": 52.8,
+          "ok_pct": 100.0,
+          "reproj_px": 3.22,
+          "jitter_px": 0.26,
+          "gt_mean_px": null
+        }
+      }
+    }
+  },
+  {
+    "model_id": "model_B",
+    "label": "Model B — ResNet34 Mask + Soft Math (23.7M)",
+    "frames_gt": {
+      "frames_n": 93,
+      "mean_px_1080": 14.69,
+      "median_px_1080": 8.58,
+      "pck5": 18.5,
+      "pck10": 59.5,
+      "vis_f1": 97.5
+    },
+    "clips_short": {
+      "avg_fps": 69.4,
+      "avg_ok_pct": 83.0,
+      "avg_reproj_px": 3.49,
+      "avg_jitter_px": 1.2,
+      "avg_gt_mean_px": 41.75,
+      "videos": {
+        "short_botola_husa_1080p.mp4": {
+          "fps": 77.6,
+          "ok_pct": 47.8,
+          "reproj_px": 3.48,
+          "jitter_px": 5.47,
+          "gt_mean_px": 106.14
+        },
+        "short_caf_raja_1080p.mp4": {
+          "fps": 75.8,
+          "ok_pct": 66.1,
+          "reproj_px": 3.7,
+          "jitter_px": 0.43,
+          "gt_mean_px": 11.57
+        },
+        "short_fcb1_720p60.mp4": {
+          "fps": 77.2,
+          "ok_pct": 96.9,
+          "reproj_px": 2.75,
+          "jitter_px": 0.13,
+          "gt_mean_px": 14.7
+        },
+        "short_fcb2_720p60.mp4": {
+          "fps": 78.2,
+          "ok_pct": 87.0,
+          "reproj_px": 3.25,
+          "jitter_px": 0.26,
+          "gt_mean_px": 13.71
+        },
+        "short_tactical_inter_arsenal_720p.mp4": {
+          "fps": 74.7,
+          "ok_pct": 100.0,
+          "reproj_px": 3.16,
+          "jitter_px": 0.34,
+          "gt_mean_px": 27.33
+        },
+        "short_veo_1080p.mp4": {
+          "fps": 33.0,
+          "ok_pct": 100.0,
+          "reproj_px": 4.63,
+          "jitter_px": 0.57,
+          "gt_mean_px": 77.05
+        }
+      }
+    },
+    "clips_lowres": {
+      "avg_fps": 82.5,
+      "avg_ok_pct": 73.8,
+      "avg_reproj_px": 1.43,
+      "avg_jitter_px": 1.76,
+      "avg_gt_mean_px": 54.78,
+      "videos": {
+        "lowres_botola_husa_480p_crf34.mp4": {
+          "fps": 89.3,
+          "ok_pct": 50.3,
+          "reproj_px": 1.65,
+          "jitter_px": 4.48,
+          "gt_mean_px": 136.74
+        },
+        "lowres_caf_raja_360p_crf35.mp4": {
+          "fps": 83.1,
+          "ok_pct": 74.1,
+          "reproj_px": 1.18,
+          "jitter_px": 0.67,
+          "gt_mean_px": 12.11
+        },
+        "lowres_fcb1_360p_crf35.mp4": {
+          "fps": 75.2,
+          "ok_pct": 96.9,
+          "reproj_px": 1.44,
+          "jitter_px": 0.14,
+          "gt_mean_px": 15.49
+        }
+      }
+    },
+    "clips_long": {
+      "avg_fps": 69.4,
+      "avg_ok_pct": 77.3,
+      "avg_reproj_px": 3.92,
+      "avg_jitter_px": 1.03,
+      "avg_gt_mean_px": null,
+      "videos": {
+        "long_botola_husa_60s.mp4": {
+          "fps": 69.9,
+          "ok_pct": 63.4,
+          "reproj_px": 4.31,
+          "jitter_px": 2.53,
+          "gt_mean_px": null
+        },
+        "long_caf_raja_60s.mp4": {
+          "fps": 69.4,
+          "ok_pct": 68.6,
+          "reproj_px": 4.47,
+          "jitter_px": 0.3,
+          "gt_mean_px": null
+        },
+        "long_tactical_inter_arsenal_60s.mp4": {
+          "fps": 68.8,
+          "ok_pct": 100.0,
+          "reproj_px": 2.97,
+          "jitter_px": 0.26,
+          "gt_mean_px": null
+        }
+      }
+    }
+  },
+  {
+    "model_id": "model_C",
+    "label": "Model C — ResNet34 Heatmap + Heavy Math (23.7M)",
+    "frames_gt": {
+      "frames_n": 93,
+      "mean_px_1080": 15.06,
+      "median_px_1080": 9.85,
+      "pck5": 17.3,
+      "pck10": 50.7,
+      "vis_f1": 96.6
+    },
+    "clips_short": {
+      "avg_fps": 57.9,
+      "avg_ok_pct": 82.9,
+      "avg_reproj_px": 3.71,
+      "avg_jitter_px": 1.32,
+      "avg_gt_mean_px": 46.41,
+      "videos": {
+        "short_botola_husa_1080p.mp4": {
+          "fps": 65.2,
+          "ok_pct": 47.2,
+          "reproj_px": 3.0,
+          "jitter_px": 5.5,
+          "gt_mean_px": 104.7
+        },
+        "short_caf_raja_1080p.mp4": {
+          "fps": 53.6,
+          "ok_pct": 66.4,
+          "reproj_px": 3.91,
+          "jitter_px": 1.4,
+          "gt_mean_px": 13.35
+        },
+        "short_fcb1_720p60.mp4": {
+          "fps": 71.1,
+          "ok_pct": 96.9,
+          "reproj_px": 3.03,
+          "jitter_px": 0.12,
+          "gt_mean_px": 18.54
+        },
+        "short_fcb2_720p60.mp4": {
+          "fps": 74.7,
+          "ok_pct": 87.0,
+          "reproj_px": 3.07,
+          "jitter_px": 0.11,
+          "gt_mean_px": 15.34
+        },
+        "short_tactical_inter_arsenal_720p.mp4": {
+          "fps": 58.9,
+          "ok_pct": 100.0,
+          "reproj_px": 3.72,
+          "jitter_px": 0.32,
+          "gt_mean_px": 27.63
+        },
+        "short_veo_1080p.mp4": {
+          "fps": 23.8,
+          "ok_pct": 100.0,
+          "reproj_px": 5.56,
+          "jitter_px": 0.48,
+          "gt_mean_px": 98.92
+        }
+      }
+    },
+    "clips_lowres": {
+      "avg_fps": 77.6,
+      "avg_ok_pct": 70.2,
+      "avg_reproj_px": 1.44,
+      "avg_jitter_px": 1.33,
+      "avg_gt_mean_px": 43.56,
+      "videos": {
+        "lowres_botola_husa_480p_crf34.mp4": {
+          "fps": 82.8,
+          "ok_pct": 47.2,
+          "reproj_px": 1.49,
+          "jitter_px": 3.31,
+          "gt_mean_px": 97.08
+        },
+        "lowres_caf_raja_360p_crf35.mp4": {
+          "fps": 70.6,
+          "ok_pct": 66.4,
+          "reproj_px": 1.36,
+          "jitter_px": 0.56,
+          "gt_mean_px": 14.42
+        },
+        "lowres_fcb1_360p_crf35.mp4": {
+          "fps": 79.3,
+          "ok_pct": 96.9,
+          "reproj_px": 1.46,
+          "jitter_px": 0.12,
+          "gt_mean_px": 19.17
+        }
+      }
+    },
+    "clips_long": {
+      "avg_fps": 77.5,
+      "avg_ok_pct": 76.2,
+      "avg_reproj_px": 3.85,
+      "avg_jitter_px": 0.85,
+      "avg_gt_mean_px": null,
+      "videos": {
+        "long_botola_husa_60s.mp4": {
+          "fps": 80.6,
+          "ok_pct": 57.7,
+          "reproj_px": 3.63,
+          "jitter_px": 1.72,
+          "gt_mean_px": null
+        },
+        "long_caf_raja_60s.mp4": {
+          "fps": 75.9,
+          "ok_pct": 70.8,
+          "reproj_px": 4.41,
+          "jitter_px": 0.58,
+          "gt_mean_px": null
+        },
+        "long_tactical_inter_arsenal_60s.mp4": {
+          "fps": 76.1,
+          "ok_pct": 100.0,
+          "reproj_px": 3.53,
+          "jitter_px": 0.24,
+          "gt_mean_px": null
+        }
+      }
+    }
+  },
+  {
+    "model_id": "model_D",
+    "label": "Model D — SimCC 1D (3.7M • Ultra-Fast)",
+    "frames_gt": {
+      "frames_n": 93,
+      "mean_px_1080": 16.26,
+      "median_px_1080": 11.74,
+      "pck5": 15.6,
+      "pck10": 40.9,
+      "vis_f1": 97.9
+    },
+    "clips_short": {
+      "avg_fps": 66.4,
+      "avg_ok_pct": 84.1,
+      "avg_reproj_px": 4.01,
+      "avg_jitter_px": 1.89,
+      "avg_gt_mean_px": 33.2,
+      "videos": {
+        "short_botola_husa_1080p.mp4": {
+          "fps": 72.7,
+          "ok_pct": 49.4,
+          "reproj_px": 4.03,
+          "jitter_px": 7.34,
+          "gt_mean_px": 47.23
+        },
+        "short_caf_raja_1080p.mp4": {
+          "fps": 71.4,
+          "ok_pct": 66.9,
+          "reproj_px": 3.57,
+          "jitter_px": 1.35,
+          "gt_mean_px": 12.4
+        },
+        "short_fcb1_720p60.mp4": {
+          "fps": 78.6,
+          "ok_pct": 100.0,
+          "reproj_px": 3.1,
+          "jitter_px": 0.46,
+          "gt_mean_px": 16.6
+        },
+        "short_fcb2_720p60.mp4": {
+          "fps": 79.0,
+          "ok_pct": 88.4,
+          "reproj_px": 3.37,
+          "jitter_px": 1.58,
+          "gt_mean_px": 16.61
+        },
+        "short_tactical_inter_arsenal_720p.mp4": {
+          "fps": 68.6,
+          "ok_pct": 100.0,
+          "reproj_px": 3.92,
+          "jitter_px": 0.31,
+          "gt_mean_px": 31.71
+        },
+        "short_veo_1080p.mp4": {
+          "fps": 28.3,
+          "ok_pct": 100.0,
+          "reproj_px": 6.05,
+          "jitter_px": 0.32,
+          "gt_mean_px": 74.67
+        }
+      }
+    },
+    "clips_lowres": {
+      "avg_fps": 168.2,
+      "avg_ok_pct": 72.0,
+      "avg_reproj_px": 1.53,
+      "avg_jitter_px": 2.91,
+      "avg_gt_mean_px": 25.68,
+      "videos": {
+        "lowres_botola_husa_480p_crf34.mp4": {
+          "fps": 126.3,
+          "ok_pct": 50.6,
+          "reproj_px": 1.84,
+          "jitter_px": 6.99,
+          "gt_mean_px": 46.29
+        },
+        "lowres_caf_raja_360p_crf35.mp4": {
+          "fps": 207.2,
+          "ok_pct": 65.9,
+          "reproj_px": 1.2,
+          "jitter_px": 1.27,
+          "gt_mean_px": 13.32
+        },
+        "lowres_fcb1_360p_crf35.mp4": {
+          "fps": 171.1,
+          "ok_pct": 99.6,
+          "reproj_px": 1.53,
+          "jitter_px": 0.48,
+          "gt_mean_px": 17.42
+        }
+      }
+    },
+    "clips_long": {
+      "avg_fps": 96.9,
+      "avg_ok_pct": 77.2,
+      "avg_reproj_px": 4.13,
+      "avg_jitter_px": 2.0,
+      "avg_gt_mean_px": null,
+      "videos": {
+        "long_botola_husa_60s.mp4": {
+          "fps": 92.7,
+          "ok_pct": 59.3,
+          "reproj_px": 4.03,
+          "jitter_px": 3.44,
+          "gt_mean_px": null
+        },
+        "long_caf_raja_60s.mp4": {
+          "fps": 85.7,
+          "ok_pct": 72.1,
+          "reproj_px": 4.24,
+          "jitter_px": 2.31,
+          "gt_mean_px": null
+        },
+        "long_tactical_inter_arsenal_60s.mp4": {
+          "fps": 112.4,
+          "ok_pct": 100.0,
+          "reproj_px": 4.13,
+          "jitter_px": 0.24,
+          "gt_mean_px": null
+        }
+      }
+    }
+  },
+  {
+    "model_id": "legacy_39",
+    "label": "Legacy — Pro 320 (Old 39-pt Model)",
+    "frames_gt": {
+      "frames_n": 93,
+      "mean_px_1080": 224.2,
+      "median_px_1080": 13.84,
+      "pck5": 16.0,
+      "pck10": 39.3,
+      "vis_f1": 56.7
+    },
+    "clips_short": {
+      "avg_fps": 70.0,
+      "avg_ok_pct": 72.0,
+      "avg_reproj_px": 1.98,
+      "avg_jitter_px": 2.4,
+      "avg_gt_mean_px": 330.72,
+      "videos": {
+        "short_botola_husa_1080p.mp4": {
+          "fps": 80.9,
+          "ok_pct": 43.3,
+          "reproj_px": 2.27,
+          "jitter_px": 2.46,
+          "gt_mean_px": 106.96
+        },
+        "short_caf_raja_1080p.mp4": {
+          "fps": 75.6,
+          "ok_pct": 60.3,
+          "reproj_px": 2.49,
+          "jitter_px": 1.32,
+          "gt_mean_px": 59.51
+        },
+        "short_fcb1_720p60.mp4": {
+          "fps": 75.3,
+          "ok_pct": 96.9,
+          "reproj_px": 1.75,
+          "jitter_px": 0.51,
+          "gt_mean_px": 77.62
+        },
+        "short_fcb2_720p60.mp4": {
+          "fps": 79.1,
+          "ok_pct": 86.9,
+          "reproj_px": 1.44,
+          "jitter_px": 1.83,
+          "gt_mean_px": 315.65
+        },
+        "short_tactical_inter_arsenal_720p.mp4": {
+          "fps": 75.2,
+          "ok_pct": 52.0,
+          "reproj_px": 1.32,
+          "jitter_px": 1.31,
+          "gt_mean_px": 764.09
+        },
+        "short_veo_1080p.mp4": {
+          "fps": 33.9,
+          "ok_pct": 92.4,
+          "reproj_px": 2.62,
+          "jitter_px": 6.98,
+          "gt_mean_px": 660.48
+        }
+      }
+    },
+    "clips_lowres": {
+      "avg_fps": 80.3,
+      "avg_ok_pct": 65.8,
+      "avg_reproj_px": 0.97,
+      "avg_jitter_px": 1.43,
+      "avg_gt_mean_px": 91.83,
+      "videos": {
+        "lowres_botola_husa_480p_crf34.mp4": {
+          "fps": 84.1,
+          "ok_pct": 44.2,
+          "reproj_px": 1.04,
+          "jitter_px": 1.35,
+          "gt_mean_px": 122.61
+        },
+        "lowres_caf_raja_360p_crf35.mp4": {
+          "fps": 83.0,
+          "ok_pct": 56.3,
+          "reproj_px": 0.85,
+          "jitter_px": 2.14,
+          "gt_mean_px": 71.62
+        },
+        "lowres_fcb1_360p_crf35.mp4": {
+          "fps": 73.8,
+          "ok_pct": 96.9,
+          "reproj_px": 1.01,
+          "jitter_px": 0.79,
+          "gt_mean_px": 81.27
+        }
+      }
+    },
+    "clips_long": {
+      "avg_fps": 57.4,
+      "avg_ok_pct": 66.6,
+      "avg_reproj_px": 2.19,
+      "avg_jitter_px": 2.69,
+      "avg_gt_mean_px": null,
+      "videos": {
+        "long_botola_husa_60s.mp4": {
+          "fps": 57.3,
+          "ok_pct": 55.2,
+          "reproj_px": 2.58,
+          "jitter_px": 4.22,
+          "gt_mean_px": null
+        },
+        "long_caf_raja_60s.mp4": {
+          "fps": 60.6,
+          "ok_pct": 64.5,
+          "reproj_px": 2.58,
+          "jitter_px": 1.07,
+          "gt_mean_px": null
+        },
+        "long_tactical_inter_arsenal_60s.mp4": {
+          "fps": 54.2,
+          "ok_pct": 80.3,
+          "reproj_px": 1.41,
+          "jitter_px": 2.79,
+          "gt_mean_px": null
+        }
+      }
+    }
+  }
+]

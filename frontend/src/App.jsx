@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
+import DatasetCuratorTab from './components/DatasetCuratorTab'
 
 const API_BASE = 'http://127.0.0.1:8000'
 
-// Native 33-point skeleton edges (Models A, B, C, D)
+// Native 33-point FIFA pitch skeleton edges (Models A, B, C, D, E)
 const SKELETON_33 = [
   [1, 2], [2, 8], [8, 7], [7, 5], [5, 6],
   [2, 3], [3, 4], [4, 5],
@@ -74,9 +75,9 @@ const KEYPOINT_LABELS_33 = {
 }
 
 // ============================================================================
-// INLINE 2D TACTICAL PITCH RADAR (FIFA 105m x 68m)
+// INLINE 2D TACTICAL PITCH RADAR (Memoized to prevent unnecessary re-renders)
 // ============================================================================
-function TacticalPitch2D({
+const TacticalPitch2D = React.memo(function TacticalPitch2D({
   fov = [],
   kpts2d = [],
   players = [],
@@ -223,6 +224,26 @@ function TacticalPitch2D({
       </svg>
     </div>
   )
+})
+
+// Binary search for exact frame matching hardware compositor mediaTime (PTS)
+function findNearestFrameIdx(tl, mediaTime, fallbackFps) {
+  const n = tl.length
+  if (n === 0) return -1
+  if (tl[0].t === undefined) {
+    return Math.min(n - 1, Math.max(0, Math.round(mediaTime * (fallbackFps || 30))))
+  }
+  let lo = 0
+  let hi = n - 1
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1
+    if (tl[mid].t < mediaTime) lo = mid + 1
+    else hi = mid
+  }
+  if (lo > 0 && Math.abs(tl[lo - 1].t - mediaTime) <= Math.abs(tl[lo].t - mediaTime)) {
+    return lo - 1
+  }
+  return lo
 }
 
 // ============================================================================
@@ -233,6 +254,7 @@ export default function App() {
 
   // Models & Video state
   const [models, setModels] = useState([])
+  const [availableVideos, setAvailableVideos] = useState([])
   const [selectedModel, setSelectedModel] = useState('model_D')
   const [currentFilename, setCurrentFilename] = useState('')
   const [videoUrl, setVideoUrl] = useState(null)
@@ -271,6 +293,8 @@ export default function App() {
   const studioCanvasRef = useRef(null)
   const labVideoRef = useRef(null)
   const labCanvasRef = useRef(null)
+  const videoDimsRef = useRef({ cw: 0, ch: 0 })
+  const lastStateIdxRef = useRef(-1)
 
   // Load saved Ground Truth for a video filename
   const fetchUserGt = useCallback(async (fname) => {
@@ -283,7 +307,7 @@ export default function App() {
         setGtDirty(false)
       }
     } catch {
-      // ignore
+      // ignore network errors silently
     }
   }, [])
 
@@ -315,7 +339,7 @@ export default function App() {
     )
   }, [])
 
-  // Initial startup: load models + default video ("Video Project 2.mp4") + saved GT
+  // Initial startup: load models + available videos + default video + saved GT
   useEffect(() => {
     let active = true
     fetch(`${API_BASE}/api/models`)
@@ -325,14 +349,15 @@ export default function App() {
         const list = d.models || []
         setModels(list)
         if (list.length > 0) setSelectedModel(list[0].id)
+        setAvailableVideos(d.videos || [])
 
         if (d.default_video?.filename && d.default_video?.video_url) {
           setCurrentFilename(d.default_video.filename)
           setVideoUrl(d.default_video.video_url)
           fetchUserGt(d.default_video.filename)
-          setStatus(`Vidéo par défaut prête: "${d.default_video.filename}" — cliquez sur "▶ Analyser" ou allez dans Test Lab.`)
+          setStatus(`Vidéo par défaut prête: "${d.default_video.filename}" — cliquez sur "▶ Analyser" ou choisissez une autre vidéo.`)
         } else {
-          setStatus('Prêt — choisissez un modèle et chargez une vidéo MP4.')
+          setStatus('Prêt — choisissez un modèle et une vidéo (.webm, .mp4, .mkv, .mov).')
         }
       })
       .catch(() => {
@@ -341,11 +366,32 @@ export default function App() {
     return () => { active = false }
   }, [fetchUserGt])
 
+  // Select an existing video from Videos / Downloads / uploads without re-uploading
+  const handleSelectLibraryVideo = async (fname) => {
+    if (!fname) return
+    setStatus(`Préparation de "${fname}"...`)
+    try {
+      const res = await fetch(`${API_BASE}/api/select-video?filename=${encodeURIComponent(fname)}`, { method: 'POST' })
+      if (!res.ok) throw new Error(await res.text())
+      const data = await res.json()
+      setCurrentFilename(data.filename)
+      setVideoUrl(data.video_url)
+      setTimeline([])
+      setCurFrame(null)
+      setSummary(null)
+      setLeaderboard([])
+      await fetchUserGt(data.filename)
+      setStatus(`Vidéo chargée: "${data.filename}" — cliquez sur "▶ Analyser".`)
+    } catch (err) {
+      setStatus(`Erreur sélection vidéo: ${err.message || 'vérifiez FastAPI.'}`)
+    }
+  }
+
   // Analyze the currently loaded (or default) video with selectedModel WITHOUT re-uploading
   const handleAnalyzeExisting = async (overrideModelId) => {
     const mid = overrideModelId || selectedModel
     if (!currentFilename) {
-      setStatus('Aucune vidéo chargée. Chargez un fichier MP4 d’abord.')
+      setStatus('Aucune vidéo chargée. Choisissez ou chargez une vidéo d’abord.')
       return
     }
     setIsAnalyzing(true)
@@ -365,7 +411,7 @@ export default function App() {
     }
   }
 
-  // Upload a new MP4 video and analyze it
+  // Upload a new video (.webm, .mp4, .mkv, .mov, .avi) and analyze it
   const handleUpload = async (e) => {
     const file = e.target.files?.[0]
     if (!file) return
@@ -392,17 +438,22 @@ export default function App() {
   }
 
   // ============================================================================
-  // STUDIO CANVAS OVERLAY (60fps RAF synced to video)
+  // STUDIO CANVAS OVERLAY (Zero-Lag Hardware Compositor Sync via RVFC + PTS)
   // ============================================================================
   const drawStudioOverlay = useCallback((frameData) => {
     const canvas = studioCanvasRef.current
     const video = videoRef.current
     if (!canvas || !video) return
-    const rect = video.getBoundingClientRect()
-    if (rect.width === 0 || rect.height === 0) return
 
-    const cw = Math.round(rect.width)
-    const ch = Math.round(rect.height)
+    let { cw, ch } = videoDimsRef.current
+    if (cw === 0 || ch === 0) {
+      const rect = video.getBoundingClientRect()
+      cw = Math.round(rect.width)
+      ch = Math.round(rect.height)
+      videoDimsRef.current = { cw, ch }
+    }
+    if (cw === 0 || ch === 0) return
+
     if (canvas.width !== cw || canvas.height !== ch) {
       canvas.width = cw
       canvas.height = ch
@@ -477,20 +528,90 @@ export default function App() {
 
   useEffect(() => {
     if (activeTab !== 'studio') return
-    let rafId = null
-    const tick = () => {
-      if (videoRef.current && timeline.length > 0) {
-        const idx = Math.min(timeline.length - 1, Math.max(0, Math.round(videoRef.current.currentTime * fps)))
-        const frameData = timeline[idx]
+    const video = videoRef.current
+    if (!video) return
+
+    lastStateIdxRef.current = -1
+
+    const syncAtTime = (mediaTime) => {
+      if (timeline.length === 0) {
+        drawStudioOverlay(null)
+        return
+      }
+      const idx = findNearestFrameIdx(timeline, mediaTime, fps)
+      if (idx < 0) return
+      const frameData = timeline[idx]
+      // Draw canvas immediately with ZERO React latency
+      drawStudioOverlay(frameData)
+      // Update React sidebar state ONLY when the video frame actually changed
+      if (idx !== lastStateIdxRef.current) {
+        lastStateIdxRef.current = idx
         setCurFrame(frameData)
         setCurFrameIdx(frameData.frame || idx + 1)
-        drawStudioOverlay(frameData)
       }
-      rafId = requestAnimationFrame(tick)
     }
-    rafId = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(rafId)
-  }, [activeTab, timeline, fps, drawStudioOverlay])
+
+    // Passive ResizeObserver avoids synchronous getBoundingClientRect() reflows during playback
+    let ro = null
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const cw = Math.round(entry.contentRect.width)
+          const ch = Math.round(entry.contentRect.height)
+          videoDimsRef.current = { cw, ch }
+        }
+        syncAtTime(video.currentTime || 0)
+      })
+      ro.observe(video)
+    }
+
+    // Hardware compositor frame-accurate callback (eliminates 2-4 frame audio-clock drift!)
+    let rvfcId = null
+    let rafId = null
+    const hasRVFC = typeof video.requestVideoFrameCallback === 'function'
+
+    const onVideoFrame = (_now, metadata) => {
+      syncAtTime(metadata.mediaTime)
+      rvfcId = video.requestVideoFrameCallback(onVideoFrame)
+    }
+
+    const onRafFallback = () => {
+      if (!video.paused && !video.ended) {
+        syncAtTime(video.currentTime || 0)
+      }
+      rafId = requestAnimationFrame(onRafFallback)
+    }
+
+    const onEventSync = () => {
+      lastStateIdxRef.current = -1
+      syncAtTime(video.currentTime || 0)
+    }
+
+    // Initial paint & event listeners for pause / seek / toggle changes
+    onEventSync()
+    video.addEventListener('seeked', onEventSync)
+    video.addEventListener('seeking', onEventSync)
+    video.addEventListener('pause', onEventSync)
+    video.addEventListener('loadeddata', onEventSync)
+
+    if (hasRVFC) {
+      rvfcId = video.requestVideoFrameCallback(onVideoFrame)
+    } else {
+      rafId = requestAnimationFrame(onRafFallback)
+    }
+
+    return () => {
+      if (ro) ro.disconnect()
+      if (rvfcId !== null && hasRVFC && typeof video.cancelVideoFrameCallback === 'function') {
+        video.cancelVideoFrameCallback(rvfcId)
+      }
+      if (rafId !== null) cancelAnimationFrame(rafId)
+      video.removeEventListener('seeked', onEventSync)
+      video.removeEventListener('seeking', onEventSync)
+      video.removeEventListener('pause', onEventSync)
+      video.removeEventListener('loadeddata', onEventSync)
+    }
+  }, [activeTab, timeline, fps, drawStudioOverlay, videoUrl])
 
   // ============================================================================
   // TEST LAB: ANNOTATOR LOGIC (CLICK / DRAG / COPY PREDS / SAVE GT)
@@ -512,7 +633,6 @@ export default function App() {
     }
   }, [timeline, fps])
 
-  // Draw Test Lab interactive canvas (Model predictions in cyan + User GT in magenta/pink)
   const drawLabCanvas = useCallback(() => {
     const canvas = labCanvasRef.current
     const video = labVideoRef.current
@@ -532,7 +652,6 @@ export default function App() {
 
     const frameData = timeline.length > 0 ? timeline[Math.min(timeline.length - 1, Math.max(0, curFrameIdx - 1))] : null
 
-    // 1. Draw current model predictions (dashed cyan circles) for comparison
     const predMap33 = {}
     if (showPredsInLab && frameData?.kpts_img?.length) {
       ctx.font = '600 10px system-ui, monospace'
@@ -557,13 +676,11 @@ export default function App() {
       }
     }
 
-    // 2. Draw User Ground Truth points (bright magenta + error vector to model prediction)
     ctx.font = '700 11px system-ui, monospace'
     for (const [kidStr, coords] of Object.entries(currentGtPoints)) {
       const x = coords[0] * cw
       const y = coords[1] * ch
 
-      // Error line between User GT and Model Prediction
       if (showPredsInLab && predMap33[kidStr]) {
         const [px, py] = predMap33[kidStr]
         ctx.beginPath()
@@ -574,7 +691,6 @@ export default function App() {
         ctx.stroke()
       }
 
-      // Crosshair + bright GT dot
       ctx.beginPath()
       ctx.arc(x, y, draggingKptId === kidStr ? 10 : 7, 0, Math.PI * 2)
       ctx.fillStyle = 'rgba(236, 72, 153, 0.32)'
@@ -605,7 +721,6 @@ export default function App() {
     return () => window.removeEventListener('resize', onResize)
   }, [activeTab, drawLabCanvas])
 
-  // Copy current model predictions on this frame into User GT for fast drag-correction
   const handleCopyPredsToGt = () => {
     const frameData = timeline[Math.min(timeline.length - 1, Math.max(0, curFrameIdx - 1))]
     if (!frameData?.kpts_img?.length) {
@@ -645,7 +760,6 @@ export default function App() {
     setGtDirty(true)
   }
 
-  // Canvas pointer events: drag existing GT point OR click to place selectedKptId
   const getNormalizedPointer = (e) => {
     const rect = labCanvasRef.current.getBoundingClientRect()
     const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
@@ -657,7 +771,6 @@ export default function App() {
     if (!labCanvasRef.current) return
     const { nx, ny, px, py, w, h } = getNormalizedPointer(e)
 
-    // Check if clicking near an existing GT point (within 14px)
     let hitId = null
     let bestDist = 14
     for (const [kidStr, coords] of Object.entries(currentGtPoints)) {
@@ -668,7 +781,6 @@ export default function App() {
       }
     }
 
-    // Right-click deletes the point under cursor
     if (e.button === 2) {
       if (hitId) handleRemoveSingleGt(hitId)
       return
@@ -678,7 +790,6 @@ export default function App() {
       setDraggingKptId(hitId)
       setSelectedKptId(hitId)
     } else {
-      // Place (or move) the currently selected keypoint ID
       setUserGtFrames((prev) => ({
         ...prev,
         [frameKey]: {
@@ -726,7 +837,6 @@ export default function App() {
     }
   }
 
-  // Run Benchmark across ALL available OpenVINO models
   const handleRunBenchmarkAll = async () => {
     if (!currentFilename) return
     if (gtDirty) await handleSaveGt()
@@ -753,7 +863,6 @@ export default function App() {
     }
   }
 
-  // Inspect a specific model from the benchmark table directly in Studio
   const handleInspectModelFromLeaderboard = async (row) => {
     setSelectedModel(row.model_id)
     setSchema(row.schema || 'native33')
@@ -788,7 +897,6 @@ export default function App() {
               PitchVision Studio
             </h1>
 
-            {/* Tab Switcher */}
             <div style={{ display: 'inline-flex', background: '#131c26', border: '1px solid #1e2d3d', borderRadius: 10, padding: 3 }}>
               <button
                 onClick={() => setActiveTab('studio')}
@@ -823,10 +931,25 @@ export default function App() {
               >
                 🧪 Test Lab (Mon Benchmark)
               </button>
+              <button
+                onClick={() => setActiveTab('dataset')}
+                style={{
+                  background: activeTab === 'dataset' ? '#10b981' : 'transparent',
+                  color: activeTab === 'dataset' ? '#fff' : '#94a3b8',
+                  border: 'none',
+                  borderRadius: 7,
+                  padding: '6px 14px',
+                  fontSize: 13,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                🎯 Dataset Curator ({3700}+ Images)
+              </button>
             </div>
           </div>
 
-          {/* Model Picker + Analyze Button + Upload New Video */}
+          {/* Model Picker + Analyze Button + Upload Any Video (.webm, .mp4, etc.) */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <select
               value={selectedModel}
@@ -881,13 +1004,13 @@ export default function App() {
                 fontSize: 13,
               }}
             >
-              + Autre Vidéo (MP4)
-              <input type="file" accept="video/mp4" onChange={handleUpload} style={{ display: 'none' }} />
+              + Autre Vidéo
+              <input type="file" accept=".webm,.mp4,.mkv,.mov,.avi,video/*" onChange={handleUpload} style={{ display: 'none' }} />
             </label>
           </div>
         </div>
 
-        {/* Status Bar */}
+        {/* Status Bar + Video Library Dropdown */}
         <div
           style={{
             padding: '10px 14px',
@@ -905,11 +1028,32 @@ export default function App() {
           }}
         >
           <span>{status}</span>
-          {currentFilename && (
-            <span style={{ color: '#38bdf8', fontWeight: 600, fontSize: 12 }}>
-              📹 Vidéo active: {currentFilename}
-            </span>
-          )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ color: '#38bdf8', fontWeight: 600, fontSize: 12 }}>📹 Vidéo:</span>
+            <select
+              value={currentFilename}
+              onChange={(e) => handleSelectLibraryVideo(e.target.value)}
+              style={{
+                background: '#0b1116',
+                color: '#e2e8f0',
+                border: '1px solid #334155',
+                borderRadius: 6,
+                padding: '5px 10px',
+                fontSize: 12,
+                fontWeight: 600,
+                maxWidth: 340,
+              }}
+            >
+              {availableVideos.map((v) => (
+                <option key={v.filename} value={v.filename}>
+                  {v.filename} ({v.size_mb} MB • {v.source})
+                </option>
+              ))}
+              {currentFilename && !availableVideos.some((v) => v.filename === currentFilename) && (
+                <option value={currentFilename}>{currentFilename}</option>
+              )}
+            </select>
+          </div>
         </div>
 
         {/* ================= TAB 1: STUDIO & RADAR 2D ================= */}
@@ -988,7 +1132,6 @@ export default function App() {
         {/* ================= TAB 2: TEST LAB (USER GT + BENCHMARK) ================= */}
         {activeTab === 'testlab' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            {/* Top Benchmark Action Bar */}
             <div
               style={{
                 padding: 14,
@@ -1059,9 +1202,7 @@ export default function App() {
               </div>
             )}
 
-            {/* Interactive Annotator Grid */}
             <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 18, alignItems: 'start' }}>
-              {/* Left: Paused Video + Interactive Drag/Click Canvas */}
               <div>
                 <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', border: '1px solid #334155', background: '#000' }}>
                   {videoUrl ? (
@@ -1097,7 +1238,6 @@ export default function App() {
                   )}
                 </div>
 
-                {/* Frame Stepper Controls */}
                 <div
                   style={{
                     marginTop: 10,
@@ -1130,7 +1270,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Right: Annotation Toolbox */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <div style={{ padding: 14, background: '#131c26', border: '1px solid #1e2d3d', borderRadius: 12 }}>
                   <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 8, color: '#fbcfe8' }}>
@@ -1205,7 +1344,6 @@ export default function App() {
                     Afficher prédictions modèle (Cyan) + lignes d’erreur (Orange)
                   </label>
 
-                  {/* Current Frame GT Chips */}
                   <div style={{ fontSize: 12, color: '#94a3b8', marginBottom: 6 }}>
                     Points GT sur Frame {curFrameIdx} ({Object.keys(currentGtPoints).length}) :
                   </div>
@@ -1248,7 +1386,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Jump to Annotated Frames */}
                 <div style={{ padding: 14, background: '#131c26', border: '1px solid #1e2d3d', borderRadius: 12 }}>
                   <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 8, color: '#cbd5e1' }}>
                     Frames déjà annotées ({annotatedFrameList.length})
@@ -1282,7 +1419,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* ================= LEADERBOARD TABLE ================= */}
             {leaderboard.length > 0 && (
               <div style={{ padding: 16, background: '#131c26', border: '1px solid #1e2d3d', borderRadius: 12, overflowX: 'auto' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
@@ -1361,6 +1497,11 @@ export default function App() {
               </div>
             )}
           </div>
+        )}
+
+        {/* ================= TAB 3: DATASET CURATOR (3,700+ IMAGES) ================= */}
+        {activeTab === 'dataset' && (
+          <DatasetCuratorTab labelsDict={KEYPOINT_LABELS_33} />
         )}
       </div>
     </div>

@@ -24,14 +24,32 @@ venv/
 ENV/
 .env
 
-# Model weights & binaries (Large files > 25MB or GitHub 100MB limit)
+# Model weights, binaries & archives (Large files > 25MB or GitHub 100MB limit)
 *.pth
 *.pt
 *.bin
 *.onnx
 *.onnx.data
+*.zip
 backend/models/*.bin
 backend/models/*.onnx.data
+backend/models/.ov_cache/
+checkpoints/
+training_runs/
+
+# Datasets & heavy generated benchmark media
+dataset_hub/data/
+dataset_hub/dataPc2/
+dataset_hub/PnLCalib_teacher/
+dataset_hub/aug_presets_preview/
+dataset_hub/combined_dataset_stats.json
+dataset_hub2/
+benchmark_suite/clips_short/
+benchmark_suite/clips_lowres/
+benchmark_suite/clips_long/
+benchmark_suite/frames_gt/
+benchmark_suite/clips_gt/
+portable_annotator_pc2/
 
 # Temporary / outputs / uploads
 backend/uploads/*
