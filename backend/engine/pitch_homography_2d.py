@@ -163,13 +163,25 @@ def solve_weighted_homography_dlt(src_pts, dst_pts, weights):
     src_n, T_src = _normalize_points_2d(src_pts)
     dst_n, T_dst = _normalize_points_2d(dst_pts)
 
+    x = src_n[:, 0]
+    y = src_n[:, 1]
+    u = dst_n[:, 0]
+    v = dst_n[:, 1]
+
     A = np.zeros((2 * n, 9), dtype=np.float64)
-    for i in range(n):
-        x, y = src_n[i, 0], src_n[i, 1]
-        u, v = dst_n[i, 0], dst_n[i, 1]
-        wi = w[i]
-        A[2 * i]     = wi * np.array([-x, -y, -1.0, 0.0, 0.0, 0.0, u * x, u * y, u])
-        A[2 * i + 1] = wi * np.array([0.0, 0.0, 0.0, -x, -y, -1.0, v * x, v * y, v])
+    A[0::2, 0] = -w * x
+    A[0::2, 1] = -w * y
+    A[0::2, 2] = -w
+    A[0::2, 6] = w * u * x
+    A[0::2, 7] = w * u * y
+    A[0::2, 8] = w * u
+
+    A[1::2, 3] = -w * x
+    A[1::2, 4] = -w * y
+    A[1::2, 5] = -w
+    A[1::2, 6] = w * v * x
+    A[1::2, 7] = w * v * y
+    A[1::2, 8] = w * v
 
     try:
         _, _, Vt = np.linalg.svd(A)
@@ -239,6 +251,15 @@ class PitchHomography2D:
             np.round(self._pitch_grid[:, 1] * self.scale + self.pad),
         ], axis=-1).astype(np.int32)
 
+        max_kid = max(self.coords_map.keys())
+        self._kpt_pitch_h = np.zeros((max_kid + 1, 3), dtype=np.float32)
+        self._kpt_valid_mask = np.zeros(max_kid + 1, dtype=bool)
+        for kid, (xm, ym) in self.coords_map.items():
+            self._kpt_pitch_h[kid, 0] = xm
+            self._kpt_pitch_h[kid, 1] = ym
+            self._kpt_pitch_h[kid, 2] = 1.0
+            self._kpt_valid_mask[kid] = True
+
     @staticmethod
     def _apply_remap(raw_valid, remap_dict):
         if not remap_dict:
@@ -269,28 +290,21 @@ class PitchHomography2D:
             pts = [p for p in pts if cmap[p[0]][0] >= 35.0]
 
         while len(pts) >= 5:
-            n = len(pts)
-            violations = np.zeros(n, dtype=np.int32)
-            for i in range(n):
-                ki, xi, yi, _ = pts[i]
-                pxi, pyi = cmap[ki]
-                for j in range(i + 1, n):
-                    kj, xj, yj, _ = pts[j]
-                    pxj, pyj = cmap[kj]
-                    if abs(pyj - pyi) <= 15.0:
-                        if (pxj - pxi) > 10.0 and (xj < xi - 18.0):
-                            violations[i] += 1
-                            violations[j] += 1
-                        elif (pxi - pxj) > 10.0 and (xi < xj - 18.0):
-                            violations[i] += 1
-                            violations[j] += 1
-                    if abs(pxj - pxi) <= 12.0:
-                        if (pyj - pyi) > 10.0 and (yj < yi - 18.0):
-                            violations[i] += 1
-                            violations[j] += 1
-                        elif (pyi - pyj) > 10.0 and (yi < yj - 18.0):
-                            violations[i] += 1
-                            violations[j] += 1
+            px_arr = np.array([cmap[p[0]][0] for p in pts], dtype=np.float32)
+            py_arr = np.array([cmap[p[0]][1] for p in pts], dtype=np.float32)
+            ix_arr = np.array([p[1] for p in pts], dtype=np.float32)
+            iy_arr = np.array([p[2] for p in pts], dtype=np.float32)
+
+            dpx = px_arr[None, :] - px_arr[:, None]
+            dpy = py_arr[None, :] - py_arr[:, None]
+            dix = ix_arr[None, :] - ix_arr[:, None]
+            diy = iy_arr[None, :] - iy_arr[:, None]
+
+            viol_x = (np.abs(dpy) <= 15.0) & (dpx > 10.0) & (dix < -18.0)
+            viol_y = (np.abs(dpx) <= 12.0) & (dpy > 10.0) & (diy < -18.0)
+            bad = viol_x | viol_x.T | viol_y | viol_y.T
+            violations = bad.sum(axis=1)
+
             worst_idx = int(np.argmax(violations))
             if violations[worst_idx] == 0:
                 break

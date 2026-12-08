@@ -211,10 +211,10 @@ const TacticalPitch2D = React.memo(function TacticalPitch2D({
             key={p.id}
             cx={sx(p.x)}
             cy={sy(p.y)}
-            r="7"
-            fill={p.team === 'A' ? '#38bdf8' : p.team === 'B' ? '#f43f5e' : '#eab308'}
+            r="6.2"
+            fill={p.team === 'A' ? '#38bdf8' : p.team === 'B' ? '#f43f5e' : p.team === 'P' ? '#22d3ee' : '#eab308'}
             stroke="#ffffff"
-            strokeWidth="1.8"
+            strokeWidth="1.6"
           />
         ))}
 
@@ -254,8 +254,10 @@ export default function App() {
 
   // Models & Video state
   const [models, setModels] = useState([])
+  const [playerModels, setPlayerModels] = useState([])
   const [availableVideos, setAvailableVideos] = useState([])
   const [selectedModel, setSelectedModel] = useState('model_D')
+  const [selectedPlayerModel, setSelectedPlayerModel] = useState('auto')
   const [currentFilename, setCurrentFilename] = useState('')
   const [videoUrl, setVideoUrl] = useState(null)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
@@ -273,6 +275,7 @@ export default function App() {
   // Studio overlay toggles
   const [showKeypoints, setShowKeypoints] = useState(true)
   const [showWireframe, setShowWireframe] = useState(true)
+  const [showPlayers, setShowPlayers] = useState(true)
   const [showOutliers, setShowOutliers] = useState(false)
 
   // Test Lab: User Ground Truth state { [frameStr]: { [kptIdStr]: [nx, ny] } }
@@ -323,6 +326,7 @@ export default function App() {
       avgFps: data.avg_fps,
       msPerFrame: data.ms_per_frame,
       jitterPx: data.jitter_px,
+      timings: data.timings || null,
     })
 
     const tlRes = await fetch(data.analysis_url)
@@ -349,6 +353,9 @@ export default function App() {
         const list = d.models || []
         setModels(list)
         if (list.length > 0) setSelectedModel(list[0].id)
+        const plist = d.player_models || []
+        setPlayerModels(plist)
+        if (plist.length > 0) setSelectedPlayerModel(plist[0].id)
         setAvailableVideos(d.videos || [])
 
         if (d.default_video?.filename && d.default_video?.video_url) {
@@ -395,10 +402,10 @@ export default function App() {
       return
     }
     setIsAnalyzing(true)
-    setStatus(`Analyse de "${currentFilename}" avec [${mid}] sur OpenVINO...`)
+    setStatus(`Analyse de "${currentFilename}" avec [${mid}] + [${selectedPlayerModel}] sur OpenVINO...`)
     try {
       const res = await fetch(
-        `${API_BASE}/api/analyze-existing?filename=${encodeURIComponent(currentFilename)}&model_id=${encodeURIComponent(mid)}`,
+        `${API_BASE}/api/analyze-existing?filename=${encodeURIComponent(currentFilename)}&model_id=${encodeURIComponent(mid)}&player_model_id=${encodeURIComponent(selectedPlayerModel)}`,
         { method: 'POST' }
       )
       if (!res.ok) throw new Error(await res.text())
@@ -420,7 +427,7 @@ export default function App() {
     const form = new FormData()
     form.append('file', file)
     try {
-      const res = await fetch(`${API_BASE}/api/analyze?model_id=${encodeURIComponent(selectedModel)}`, {
+      const res = await fetch(`${API_BASE}/api/analyze?model_id=${encodeURIComponent(selectedModel)}&player_model_id=${encodeURIComponent(selectedPlayerModel)}`, {
         method: 'POST',
         body: form,
       })
@@ -524,7 +531,51 @@ export default function App() {
         ctx.fillText(label, x + 9, y - 3)
       }
     }
-  }, [schema, showKeypoints, showWireframe, showOutliers])
+
+    if (showPlayers && frameData.players_img?.length) {
+      ctx.save()
+      ctx.lineWidth = 2
+      ctx.font = '700 10px system-ui, monospace'
+      for (const box of frameData.players_img) {
+        const [nx1, ny1, nx2, ny2, conf = 0, team = 'P'] = box
+        const x1 = nx1 * cw
+        const y1 = ny1 * ch
+        const bw = (nx2 - nx1) * cw
+        const bh = (ny2 - ny1) * ch
+        const cx = x1 + bw * 0.5
+        const fy = y1 + bh
+
+        const strokeCol =
+          team === 'A' ? 'rgba(56, 189, 248, 0.95)' :
+          team === 'B' ? 'rgba(244, 63, 94, 0.95)' :
+          team === 'REF' ? 'rgba(234, 179, 8, 0.95)' :
+          'rgba(34, 211, 238, 0.92)'
+        const textCol =
+          team === 'A' ? '#7dd3fc' :
+          team === 'B' ? '#fda4af' :
+          team === 'REF' ? '#fde047' :
+          '#67e8f9'
+
+        ctx.strokeStyle = strokeCol
+        ctx.strokeRect(x1, y1, bw, bh)
+
+        // Subtle foot-contact ellipse for 2D homography anchor
+        ctx.beginPath()
+        ctx.arc(cx, fy, 3, 0, Math.PI * 2)
+        ctx.fillStyle = textCol
+        ctx.fill()
+
+        const prefix = team === 'P' ? '' : `${team} `
+        const tag = `${prefix}${Math.round(conf * 100)}%`
+        const tw = ctx.measureText(tag).width
+        ctx.fillStyle = 'rgba(8, 15, 24, 0.78)'
+        ctx.fillRect(x1, Math.max(0, y1 - 13), tw + 6, 13)
+        ctx.fillStyle = textCol
+        ctx.fillText(tag, x1 + 3, Math.max(10, y1 - 3))
+      }
+      ctx.restore()
+    }
+  }, [schema, showKeypoints, showWireframe, showPlayers, showOutliers])
 
   useEffect(() => {
     if (activeTab !== 'studio') return
@@ -976,6 +1027,31 @@ export default function App() {
               )}
             </select>
 
+            {playerModels.length > 0 && (
+              <select
+                value={selectedPlayerModel}
+                onChange={(e) => setSelectedPlayerModel(e.target.value)}
+                title="Modèle de détection joueurs (PVDet-A)"
+                style={{
+                  background: '#131c26',
+                  color: '#67e8f9',
+                  border: '1px solid #0e7490',
+                  borderRadius: 8,
+                  padding: '8px 12px',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                {playerModels.map((pm) => (
+                  <option key={pm.id} value={pm.id}>
+                    {pm.label}
+                  </option>
+                ))}
+                <option value="none">🚫 Sans Joueurs</option>
+              </select>
+            )}
+
             <button
               onClick={() => handleAnalyzeExisting()}
               disabled={isAnalyzing || !currentFilename}
@@ -1068,6 +1144,10 @@ export default function App() {
                 <input type="checkbox" checked={showKeypoints} onChange={(e) => setShowKeypoints(e.target.checked)} />
                 Keypoints
               </label>
+              <label style={{ fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, color: '#67e8f9' }}>
+                <input type="checkbox" checked={showPlayers} onChange={(e) => setShowPlayers(e.target.checked)} />
+                Joueurs (PVDet-A)
+              </label>
               <label style={{ fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, color: '#fca5a5' }}>
                 <input type="checkbox" checked={showOutliers} onChange={(e) => setShowOutliers(e.target.checked)} />
                 Outliers
@@ -1092,7 +1172,7 @@ export default function App() {
                 <TacticalPitch2D
                   fov={curFrame?.fov || []}
                   kpts2d={curFrame?.kpts_2d || []}
-                  players={curFrame?.players || []}
+                  players={showPlayers ? (curFrame?.players || []) : []}
                   ball={curFrame?.ball || null}
                   status={curFrame?.radar_status || 'N/A'}
                   reprojPx={curFrame?.reproj_px || 0}
@@ -1113,7 +1193,7 @@ export default function App() {
                     }}
                   >
                     <div><strong>Radar OK:</strong> {summary.radar_ok_pct}%</div>
-                    <div><strong>Inliers:</strong> {curFrame?.inliers ?? 0}</div>
+                    <div><strong>Joueurs:</strong> {curFrame?.players_img?.length ?? 0}</div>
                     <div><strong>Frame:</strong> {curFrame?.frame ?? 0} / {summary.total_frames}</div>
                     {lastMetrics && (
                       <>
@@ -1122,6 +1202,54 @@ export default function App() {
                         <div><strong>Jitter:</strong> {lastMetrics.jitterPx} px</div>
                       </>
                     )}
+                  </div>
+                )}
+
+                {lastMetrics?.timings && (
+                  <div
+                    style={{
+                      padding: 14,
+                      background: '#131c26',
+                      border: '1px solid #1e2d3d',
+                      borderRadius: 12,
+                      fontSize: 12,
+                      color: '#cbd5e1',
+                    }}
+                  >
+                    <div style={{ fontWeight: 700, fontSize: 12, letterSpacing: 1, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 8 }}>
+                      ⏱ Temps par étape (délai & FPS)
+                    </div>
+                    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                      <thead>
+                        <tr style={{ color: '#64748b', textAlign: 'left' }}>
+                          <th style={{ padding: '3px 4px' }}>Étape</th>
+                          <th style={{ padding: '3px 4px' }}>ms / frame</th>
+                          <th style={{ padding: '3px 4px' }}>FPS</th>
+                          <th style={{ padding: '3px 4px' }}>Latence</th>
+                          <th style={{ padding: '3px 4px' }}>Durée</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {[
+                          ['🎞️ Décodage vidéo', lastMetrics.timings.decode?.ms_per_frame, lastMetrics.timings.decode?.fps, null, lastMetrics.timings.decode?.total_sec, '#94a3b8'],
+                          ['📐 Keypoints terrain', lastMetrics.timings.keypoints?.ms_per_frame, lastMetrics.timings.keypoints?.fps, lastMetrics.timings.keypoints?.latency_ms, lastMetrics.timings.keypoints?.span_sec, '#38bdf8'],
+                          ['⚽ Détection joueurs', lastMetrics.timings.players?.ms_per_frame, lastMetrics.timings.players?.fps, lastMetrics.timings.players?.latency_ms, lastMetrics.timings.players?.span_sec, '#67e8f9'],
+                          ['🧮 Post-traitement', lastMetrics.timings.post_ms_per_frame, null, null, lastMetrics.timings.post_sec, '#a78bfa'],
+                          ['✅ Total', lastMetrics.timings.total_ms_per_frame, lastMetrics.avgFps, null, lastMetrics.timings.total_sec, '#4ade80'],
+                        ].map(([label, msf, fpsv, lat, dur, col]) => (
+                          <tr key={label} style={{ borderTop: '1px solid #1e293b' }}>
+                            <td style={{ padding: '4px', color: col, fontWeight: 700 }}>{label}</td>
+                            <td style={{ padding: '4px' }}>{msf != null && msf > 0 ? `${msf} ms` : '—'}</td>
+                            <td style={{ padding: '4px' }}>{fpsv != null && fpsv > 0 ? `${fpsv}` : '—'}</td>
+                            <td style={{ padding: '4px' }}>{lat != null && lat > 0 ? `${lat} ms` : '—'}</td>
+                            <td style={{ padding: '4px' }}>{dur != null && dur > 0 ? `${dur}s` : '—'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <div style={{ marginTop: 6, color: '#64748b', fontSize: 11 }}>
+                      Les étapes tournent en parallèle (GPU+NPU) : le total n’est pas la somme des lignes.
+                    </div>
                   </div>
                 )}
               </div>

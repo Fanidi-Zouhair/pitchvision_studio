@@ -12,6 +12,7 @@ Usage:
 """
 
 import os
+import gc
 import sys
 import json
 import time
@@ -50,6 +51,7 @@ def eval_static_frames(detector, frames_gt_dir: str) -> dict:
 
     px_errs = []
     tp, fp, fn = 0, 0, 0
+    gt_keypoints = 0
     is_legacy39 = (detector.num_kpts == 39)
 
     for fn_img in imgs:
@@ -69,6 +71,7 @@ def eval_static_frames(detector, frames_gt_dir: str) -> dict:
 
         gt_ids = set(gt.keys())
         pred_ids = set(preds.keys())
+        gt_keypoints += len(gt_ids)
         tp += len(gt_ids & pred_ids)
         fp += len(pred_ids - gt_ids)
         fn += len(gt_ids - pred_ids)
@@ -85,10 +88,15 @@ def eval_static_frames(detector, frames_gt_dir: str) -> dict:
     f1 = 2 * prec * rec / max(1e-8, prec + rec)
     return {
         "frames_n": len(imgs),
+        "gt_keypoints": gt_keypoints,
+        "matched_gt_keypoints": tp,
+        "gt_coverage_pct": round(100.0 * tp / max(1, gt_keypoints), 1),
         "mean_px_1080": round(float(np.mean(errs)), 2),
         "median_px_1080": round(float(np.median(errs)), 2),
         "pck5": round(float(np.mean(errs <= 5.0) * 100.0), 1),
         "pck10": round(float(np.mean(errs <= 10.0) * 100.0), 1),
+        "pck5_gt": round(100.0 * sum(err <= 5.0 for err in px_errs) / max(1, gt_keypoints), 1),
+        "pck10_gt": round(100.0 * sum(err <= 10.0 for err in px_errs) / max(1, gt_keypoints), 1),
         "vis_f1": round(float(f1 * 100.0), 1),
     }
 
@@ -118,11 +126,14 @@ def eval_video_folder(pipeline: MatchAnalysisPipeline, video_dir: str, clips_gt_
         gt_path = os.path.join(clips_gt_dir, f"{gt_stem}_gt.json")
 
         gt_err = None
+        gt_keypoints = 0
+        matched_gt_keypoints = 0
         if os.path.exists(gt_path):
             gt_data = json.load(open(gt_path, encoding="utf-8"))
             tl_map = {int(f["frame"]): f for f in tl}
             errs = []
             for f_str, pts in gt_data.get("frames", {}).items():
+                gt_keypoints += len(pts)
                 fd = tl_map.get(int(f_str))
                 if not fd:
                     continue
@@ -131,12 +142,22 @@ def eval_video_folder(pipeline: MatchAnalysisPipeline, video_dir: str, clips_gt_
                     kid = int(ks)
                     if res.get("schema") == "legacy39":
                         from main import NATIVE33_TO_LEGACY39
-                        kid = NATIVE33_TO_LEGACY39.get(kid, kid)
+                        mapped_kid = NATIVE33_TO_LEGACY39.get(kid)
+                        if mapped_kid is None:
+                            continue
+                        kid = mapped_kid
                     if kid in pmap:
+                        matched_gt_keypoints += 1
                         errs.append(math.hypot((pmap[kid][0] - gx) * 1920.0, (pmap[kid][1] - gy) * 1080.0))
             if errs:
                 gt_err = round(float(np.mean(errs)), 2)
                 all_gt_err.append(gt_err)
+            gt_hits_10 = sum(err <= 10.0 for err in errs)
+            gt_pck10 = round(100.0 * gt_hits_10 / max(1, gt_keypoints), 1)
+            gt_coverage = round(100.0 * matched_gt_keypoints / max(1, gt_keypoints), 1)
+        else:
+            gt_pck10 = None
+            gt_coverage = None
 
         per_video[vname] = {
             "fps": res["avg_fps"],
@@ -144,6 +165,10 @@ def eval_video_folder(pipeline: MatchAnalysisPipeline, video_dir: str, clips_gt_
             "reproj_px": round(avg_rep, 2),
             "jitter_px": jit,
             "gt_mean_px": gt_err,
+            "gt_keypoints": gt_keypoints,
+            "matched_gt_keypoints": matched_gt_keypoints,
+            "gt_coverage_pct": gt_coverage,
+            "pck10_gt": gt_pck10,
         }
         all_fps.append(res["avg_fps"])
         all_ok.append(ok_pct)
@@ -156,6 +181,12 @@ def eval_video_folder(pipeline: MatchAnalysisPipeline, video_dir: str, clips_gt_
         "avg_reproj_px": round(float(np.mean(all_rep)), 2) if all_rep else 0.0,
         "avg_jitter_px": round(float(np.mean(all_jit)), 2) if all_jit else 0.0,
         "avg_gt_mean_px": round(float(np.mean(all_gt_err)), 2) if all_gt_err else None,
+        "avg_gt_coverage_pct": round(
+            float(np.mean([v["gt_coverage_pct"] for v in per_video.values() if v["gt_coverage_pct"] is not None])), 1
+        ) if any(v["gt_coverage_pct"] is not None for v in per_video.values()) else None,
+        "avg_pck10_gt": round(
+            float(np.mean([v["pck10_gt"] for v in per_video.values() if v["pck10_gt"] is not None])), 1
+        ) if any(v["pck10_gt"] is not None for v in per_video.values()) else None,
         "videos": per_video,
     }
 
@@ -165,11 +196,19 @@ def main():
     parser.add_argument("--suite-dir", type=str, default=os.path.join(PROJECT_ROOT, "benchmark_suite"))
     parser.add_argument("--models", nargs="*", default=[], help="Specific model IDs (empty = all available)")
     parser.add_argument("--skip-long", action="store_true", help="Skip 60s long clips for faster benchmarking")
+    parser.add_argument("--static-only", action="store_true", help="Evaluate static labeled frames only")
+    parser.add_argument("--output", type=str, default=None, help="Results JSON path (default: <suite-dir>/benchmark_results.json)")
     args = parser.parse_args()
 
     avail = get_available_models()
     if args.models:
+        available_ids = {m["id"] for m in avail}
+        unknown = set(args.models) - available_ids
+        if unknown:
+            parser.error(f"Unknown or unavailable model IDs: {', '.join(sorted(unknown))}")
         avail = [m for m in avail if m["id"] in args.models]
+    if not avail:
+        parser.error("No available models to benchmark")
 
     print("=" * 100)
     print(f"  PITCHVISION STUDIO — MULTI-MODEL BENCHMARK ({len(avail)} models)")
@@ -190,9 +229,15 @@ def main():
             pipe = MatchAnalysisPipeline(os.path.join(MODELS_DIR, meta["file"]), device=OV_DEVICE)
 
         st_res = eval_static_frames(pipe.pitch_detector, os.path.join(args.suite_dir, "frames_gt"))
-        short_res = eval_video_folder(pipe, os.path.join(args.suite_dir, "clips_short"), os.path.join(args.suite_dir, "clips_gt"), tmp_json)
-        low_res = eval_video_folder(pipe, os.path.join(args.suite_dir, "clips_lowres"), os.path.join(args.suite_dir, "clips_gt"), tmp_json)
-        long_res = {} if args.skip_long else eval_video_folder(pipe, os.path.join(args.suite_dir, "clips_long"), os.path.join(args.suite_dir, "clips_gt"), tmp_json)
+        short_res = {} if args.static_only else eval_video_folder(
+            pipe, os.path.join(args.suite_dir, "clips_short"), os.path.join(args.suite_dir, "clips_gt"), tmp_json
+        )
+        low_res = {} if args.static_only else eval_video_folder(
+            pipe, os.path.join(args.suite_dir, "clips_lowres"), os.path.join(args.suite_dir, "clips_gt"), tmp_json
+        )
+        long_res = {} if args.static_only or args.skip_long else eval_video_folder(
+            pipe, os.path.join(args.suite_dir, "clips_long"), os.path.join(args.suite_dir, "clips_gt"), tmp_json
+        )
 
         row = {
             "model_id": mid,
@@ -203,30 +248,48 @@ def main():
             "clips_long": long_res,
         }
         all_results.append(row)
-        print(
-            f"    Frames: {st_res['mean_px_1080']:.2f}px (Med {st_res['median_px_1080']:.2f}px, PCK@10={st_res['pck10']}%, F1={st_res['vis_f1']}%) | "
-            f"Short: {short_res.get('avg_fps')} FPS, OK={short_res.get('avg_ok_pct')}%, GT={short_res.get('avg_gt_mean_px')}px | "
-            f"LowRes: OK={low_res.get('avg_ok_pct')}%, GT={low_res.get('avg_gt_mean_px')}px"
+        frame_summary = (
+            f"Frames: matchedErr={st_res['mean_px_1080']:.2f}px "
+            f"(Med {st_res['median_px_1080']:.2f}px, PCK@10={st_res['pck10_gt']}%, "
+            f"coverage={st_res['gt_coverage_pct']}%, F1={st_res['vis_f1']}%)"
         )
+        if args.static_only:
+            print(f"    {frame_summary}")
+        else:
+            print(
+                f"    {frame_summary} | "
+                f"Short: {short_res.get('avg_fps')} FPS, OK={short_res.get('avg_ok_pct')}%, GT={short_res.get('avg_gt_mean_px')}px | "
+                f"LowRes: OK={low_res.get('avg_ok_pct')}%, GT={low_res.get('avg_gt_mean_px')}px"
+            )
+        del pipe
+        gc.collect()
 
     if os.path.exists(tmp_json):
         os.remove(tmp_json)
 
-    all_results.sort(key=lambda r: r["frames_gt"]["mean_px_1080"])
-    out_path = os.path.join(args.suite_dir, "benchmark_results.json")
+    all_results.sort(key=lambda r: r["frames_gt"]["pck10_gt"], reverse=True)
+    out_path = args.output or os.path.join(args.suite_dir, "benchmark_results.json")
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(all_results, f, indent=2, ensure_ascii=False)
 
     print("\n" + "=" * 100)
-    print("  🏆 BENCHMARK LEADERBOARD (Sorted by Static Frames GT Mean Error @ 1080p)")
+    print("  🏆 BENCHMARK LEADERBOARD (Sorted by Static Frames GT PCK@10, misses included)")
     print("=" * 100)
     for i, r in enumerate(all_results, 1):
         fg = r["frames_gt"]
+        if args.static_only:
+            print(
+                f"  #{i} {r['model_id']:14s} | "
+                f"PCK10={fg['pck10_gt']:5.1f}% cov={fg['gt_coverage_pct']:5.1f}% | "
+                f"matchedErr={fg['mean_px_1080']:6.2f}px Med={fg['median_px_1080']:5.2f}px"
+            )
+            continue
         cs = r["clips_short"]
         cl = r["clips_lowres"]
         print(
             f"  #{i} {r['model_id']:14s} | "
-            f"FrameErr={fg['mean_px_1080']:5.2f}px (Med={fg['median_px_1080']:4.2f}px, PCK10={fg['pck10']:4.1f}%) | "
+            f"PCK10={fg['pck10_gt']:4.1f}% cov={fg['gt_coverage_pct']:4.1f}% "
+            f"matchedErr={fg['mean_px_1080']:5.2f}px | "
             f"ShortFPS={cs.get('avg_fps',0):5.1f} OK={cs.get('avg_ok_pct',0):5.1f}% | "
             f"LowResErr={str(cl.get('avg_gt_mean_px','-')):5s}px | Jit={cs.get('avg_jitter_px',0):4.2f}px"
         )

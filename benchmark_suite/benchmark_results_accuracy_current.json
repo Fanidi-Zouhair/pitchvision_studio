@@ -1,0 +1,242 @@
+[
+  {
+    "model_id": "ensemble_F",
+    "label": "🔥 Ensemble F (F1+F2+F3) — Consensus Famille F (5K • Anti-Jitter)",
+    "frames_gt": {
+      "frames_n": 93,
+      "gt_keypoints": 968,
+      "matched_gt_keypoints": 958,
+      "gt_coverage_pct": 99.0,
+      "mean_px_1080": 10.4,
+      "median_px_1080": 5.34,
+      "pck5": 46.0,
+      "pck10": 81.0,
+      "pck5_gt": 45.6,
+      "pck10_gt": 80.2,
+      "vis_f1": 98.8
+    },
+    "clips_short": {},
+    "clips_lowres": {},
+    "clips_long": {}
+  },
+  {
+    "model_id": "model_F3",
+    "label": "🆕 Model F3 — ConvNeXt-Tiny + FPN + SafeGAU (5K • 512×288)",
+    "frames_gt": {
+      "frames_n": 93,
+      "gt_keypoints": 968,
+      "matched_gt_keypoints": 958,
+      "gt_coverage_pct": 99.0,
+      "mean_px_1080": 11.57,
+      "median_px_1080": 5.63,
+      "pck5": 43.7,
+      "pck10": 78.3,
+      "pck5_gt": 43.3,
+      "pck10_gt": 77.5,
+      "vis_f1": 98.8
+    },
+    "clips_short": {},
+    "clips_lowres": {},
+    "clips_long": {}
+  },
+  {
+    "model_id": "model_F1",
+    "label": "🆕 Model F1 — RepViT-M0.9 + FPN + SafeGAU (5K • 512×288)",
+    "frames_gt": {
+      "frames_n": 93,
+      "gt_keypoints": 968,
+      "matched_gt_keypoints": 957,
+      "gt_coverage_pct": 98.9,
+      "mean_px_1080": 11.39,
+      "median_px_1080": 6.02,
+      "pck5": 39.4,
+      "pck10": 76.2,
+      "pck5_gt": 38.9,
+      "pck10_gt": 75.3,
+      "vis_f1": 98.8
+    },
+    "clips_short": {},
+    "clips_lowres": {},
+    "clips_long": {}
+  },
+  {
+    "model_id": "model_F2",
+    "label": "🆕 Model F2 — RepViT-M1.5 + FPN + SafeGAU (5K • 512×288)",
+    "frames_gt": {
+      "frames_n": 93,
+      "gt_keypoints": 968,
+      "matched_gt_keypoints": 954,
+      "gt_coverage_pct": 98.6,
+      "mean_px_1080": 11.1,
+      "median_px_1080": 5.98,
+      "pck5": 40.3,
+      "pck10": 76.4,
+      "pck5_gt": 39.7,
+      "pck10_gt": 75.3,
+      "vis_f1": 98.6
+    },
+    "clips_short": {},
+    "clips_lowres": {},
+    "clips_long": {}
+  },
+  {
+    "model_id": "model_B",
+    "label": "Model B — ResNet34 Mask + Soft Math (23.7M)",
+    "frames_gt": {
+      "frames_n": 93,
+      "gt_keypoints": 968,
+      "matched_gt_keypoints": 935,
+      "gt_coverage_pct": 96.6,
+      "mean_px_1080": 14.68,
+      "median_px_1080": 8.56,
+      "pck5": 19.1,
+      "pck10": 59.9,
+      "pck5_gt": 18.5,
+      "pck10_gt": 57.9,
+      "vis_f1": 97.5
+    },
+    "clips_short": {},
+    "clips_lowres": {},
+    "clips_long": {}
+  },
+  {
+    "model_id": "ensemble_ABCDE",
+    "label": "🔥 Ensemble (A+B+C+D+E) — Consensus 5 Modèles (Anti-Jitter Max)",
+    "frames_gt": {
+      "frames_n": 93,
+      "gt_keypoints": 968,
+      "matched_gt_keypoints": 956,
+      "gt_coverage_pct": 98.8,
+      "mean_px_1080": 13.74,
+      "median_px_1080": 8.65,
+      "pck5": 24.2,
+      "pck10": 58.3,
+      "pck5_gt": 23.9,
+      "pck10_gt": 57.5,
+      "vis_f1": 98.0
+    },
+    "clips_short": {},
+    "clips_lowres": {},
+    "clips_long": {}
+  },
+  {
+    "model_id": "ensemble_EDA",
+    "label": "⚡ Ensemble Rapide (E+D+A) — 3 Architectures (RepViT+SimCC+ResNet)",
+    "frames_gt": {
+      "frames_n": 93,
+      "gt_keypoints": 968,
+      "matched_gt_keypoints": 953,
+      "gt_coverage_pct": 98.5,
+      "mean_px_1080": 13.61,
+      "median_px_1080": 8.92,
+      "pck5": 21.9,
+      "pck10": 56.8,
+      "pck5_gt": 21.6,
+      "pck10_gt": 55.9,
+      "vis_f1": 98.2
+    },
+    "clips_short": {},
+    "clips_lowres": {},
+    "clips_long": {}
+  },
+  {
+    "model_id": "model_A",
+    "label": "Model A — ResNet34 Pure Vision (23.7M)",
+    "frames_gt": {
+      "frames_n": 93,
+      "gt_keypoints": 968,
+      "matched_gt_keypoints": 942,
+      "gt_coverage_pct": 97.3,
+      "mean_px_1080": 14.59,
+      "median_px_1080": 9.1,
+      "pck5": 19.5,
+      "pck10": 55.0,
+      "pck5_gt": 19.0,
+      "pck10_gt": 53.5,
+      "vis_f1": 97.7
+    },
+    "clips_short": {},
+    "clips_lowres": {},
+    "clips_long": {}
+  },
+  {
+    "model_id": "model_E",
+    "label": "Model E — V2 Master RepViT-M0.9 + FPN + SafeGAU (512×288)",
+    "frames_gt": {
+      "frames_n": 93,
+      "gt_keypoints": 968,
+      "matched_gt_keypoints": 932,
+      "gt_coverage_pct": 96.3,
+      "mean_px_1080": 14.05,
+      "median_px_1080": 9.09,
+      "pck5": 20.8,
+      "pck10": 55.2,
+      "pck5_gt": 20.0,
+      "pck10_gt": 53.1,
+      "vis_f1": 97.0
+    },
+    "clips_short": {},
+    "clips_lowres": {},
+    "clips_long": {}
+  },
+  {
+    "model_id": "model_C",
+    "label": "Model C — ResNet34 Heatmap + Heavy Math (23.7M)",
+    "frames_gt": {
+      "frames_n": 93,
+      "gt_keypoints": 968,
+      "matched_gt_keypoints": 934,
+      "gt_coverage_pct": 96.5,
+      "mean_px_1080": 15.08,
+      "median_px_1080": 9.93,
+      "pck5": 17.0,
+      "pck10": 50.4,
+      "pck5_gt": 16.4,
+      "pck10_gt": 48.7,
+      "vis_f1": 96.6
+    },
+    "clips_short": {},
+    "clips_lowres": {},
+    "clips_long": {}
+  },
+  {
+    "model_id": "model_D",
+    "label": "Model D — SimCC 1D (3.7M • Ultra-Fast)",
+    "frames_gt": {
+      "frames_n": 93,
+      "gt_keypoints": 968,
+      "matched_gt_keypoints": 941,
+      "gt_coverage_pct": 97.2,
+      "mean_px_1080": 16.25,
+      "median_px_1080": 11.71,
+      "pck5": 15.7,
+      "pck10": 41.2,
+      "pck5_gt": 15.3,
+      "pck10_gt": 40.1,
+      "vis_f1": 97.9
+    },
+    "clips_short": {},
+    "clips_lowres": {},
+    "clips_long": {}
+  },
+  {
+    "model_id": "legacy_39",
+    "label": "Legacy — Pro 320 (Old 39-pt Model)",
+    "frames_gt": {
+      "frames_n": 93,
+      "gt_keypoints": 968,
+      "matched_gt_keypoints": 556,
+      "gt_coverage_pct": 57.4,
+      "mean_px_1080": 223.69,
+      "median_px_1080": 13.84,
+      "pck5": 16.4,
+      "pck10": 39.4,
+      "pck5_gt": 9.4,
+      "pck10_gt": 22.6,
+      "vis_f1": 56.8
+    },
+    "clips_short": {},
+    "clips_lowres": {},
+    "clips_long": {}
+  }
+]

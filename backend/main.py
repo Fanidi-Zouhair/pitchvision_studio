@@ -1,4 +1,5 @@
 import os
+import gc
 import json
 import math
 import shutil
@@ -117,6 +118,21 @@ MODEL_REGISTRY = {
     "model_B":   {"label": "Model B — ResNet34 Mask + Soft Math (23.7M)",                "file": "model_B_fp16.xml"},
     "model_C":   {"label": "Model C — ResNet34 Heatmap + Heavy Math (23.7M)",            "file": "model_C_fp16.xml"},
     "legacy_39": {"label": "Legacy — Pro 320 (Old 39-pt Model)",                         "file": "best_pose_pro_320_fp16.xml"},
+}
+
+PLAYER_MODEL_REGISTRY = {
+    "pvdet_A2": {
+        "label": "⚽ PVDet-A2 (RepViT-M1.5 • 960×544)",
+        "files": ("pvdet_A2_fused_fp16.xml", "pvdet_A2_fp16.xml"),
+    },
+    "pvdet_A1": {
+        "label": "⚡ PVDet-A1 (RepViT-M0.9 • 960×544)",
+        "files": ("pvdet_A1_fused_fp16.xml", "pvdet_A1_fp16.xml"),
+    },
+    "pvdet_A3": {
+        "label": "🎯 PVDet-A3 (ConvNeXt-Tiny • 960×544)",
+        "files": ("pvdet_A3_fused_fp16.xml", "pvdet_A3_fp16.xml"),
+    },
 }
 
 NATIVE33_TO_LEGACY39 = {
@@ -243,11 +259,47 @@ def get_available_models():
     return avail
 
 
-def get_pipeline(model_id: str):
+def get_available_player_models():
+    avail = []
+    for pid, meta in PLAYER_MODEL_REGISTRY.items():
+        for fname in meta["files"]:
+            xp = os.path.join(MODELS_DIR, fname)
+            if os.path.exists(xp):
+                avail.append({"id": pid, "label": meta["label"], "file": fname})
+                break
+    return avail
+
+
+def resolve_player_xml(player_model_id: str = "auto"):
+    pid = (player_model_id or "auto").strip()
+    if pid.lower() == "none":
+        return ""
+    if pid in PLAYER_MODEL_REGISTRY:
+        for fname in PLAYER_MODEL_REGISTRY[pid]["files"]:
+            xp = os.path.join(MODELS_DIR, fname)
+            if os.path.exists(xp):
+                return xp
+        raise HTTPException(status_code=404, detail=f"Player model not found: {pid}")
+    # "auto": pick highest-priority available (A2 -> A1 -> A3)
+    for meta in PLAYER_MODEL_REGISTRY.values():
+        for fname in meta["files"]:
+            xp = os.path.join(MODELS_DIR, fname)
+            if os.path.exists(xp):
+                return xp
+    return ""
+
+
+def get_pipeline(model_id: str, player_model_id: str = "auto"):
     if model_id not in MODEL_REGISTRY:
         raise HTTPException(status_code=400, detail=f"Model ID unknown: {model_id}")
     meta = MODEL_REGISTRY[model_id]
+    player_xml = resolve_player_xml(player_model_id)
     if model_id not in _pipelines_cache:
+        # Bound GPU+NPU compiled model cache to at most 2 active Pitch pipelines to prevent NPU/VRAM thrashing
+        while len(_pipelines_cache) >= 2:
+            oldest_key = next(iter(_pipelines_cache))
+            _pipelines_cache.pop(oldest_key, None)
+            gc.collect()
         if "ensemble" in meta:
             present = [
                 (os.path.join(MODELS_DIR, fname), w)
@@ -256,12 +308,22 @@ def get_pipeline(model_id: str):
             ]
             if len(present) < 2:
                 raise HTTPException(status_code=404, detail=f"Not enough models found for {model_id}")
-            _pipelines_cache[model_id] = MatchAnalysisPipeline(present, device=OV_DEVICE)
+            _pipelines_cache[model_id] = MatchAnalysisPipeline(present, device=OV_DEVICE, player_xml=player_xml)
         else:
             xml_path = os.path.join(MODELS_DIR, meta["file"])
             if not os.path.exists(xml_path):
                 raise HTTPException(status_code=404, detail=f"Model file not found: {xml_path}")
-            _pipelines_cache[model_id] = MatchAnalysisPipeline(xml_path, device=OV_DEVICE)
+            _pipelines_cache[model_id] = MatchAnalysisPipeline(xml_path, device=OV_DEVICE, player_xml=player_xml)
+    else:
+        pipe = _pipelines_cache[model_id]
+        cur_px = os.path.abspath(pipe.player_detector.model_xml) if pipe.player_detector else ""
+        want_px = os.path.abspath(player_xml) if player_xml else ""
+        if cur_px != want_px:
+            if not want_px:
+                pipe.player_detector = None
+            else:
+                from engine.player_detector import get_shared_player_detector
+                pipe.player_detector = get_shared_player_detector(want_px, device=OV_DEVICE)
     return _pipelines_cache[model_id]
 
 
@@ -386,7 +448,7 @@ def evaluate_timeline_against_gt(result: dict, user_gt: dict, ref_size: float = 
     }
 
 
-def run_analysis_for_video(filename: str, model_id: str, use_cache: bool = False):
+def run_analysis_for_video(filename: str, model_id: str, use_cache: bool = False, player_model_id: str = "auto"):
     avail = get_available_models()
     if not avail:
         raise HTTPException(status_code=500, detail="No OpenVINO models found in backend/models/!")
@@ -400,11 +462,16 @@ def run_analysis_for_video(filename: str, model_id: str, use_cache: bool = False
     out_name = f"{stem}_{chosen_id}_analysis.json"
     out_json = os.path.join(OUTPUTS_DIR, out_name)
 
+    result = None
     if use_cache and os.path.exists(out_json):
         with open(out_json, "r", encoding="utf-8") as f:
-            result = json.load(f)
-    else:
-        result = get_pipeline(chosen_id).analyze_video(video_path, out_json)
+            cached = json.load(f)
+        pipe = get_pipeline(chosen_id, player_model_id=player_model_id)
+        expected_pm = os.path.basename(pipe.player_detector.model_xml) if pipe.player_detector else None
+        if cached.get("player_model") == expected_pm:
+            result = cached
+    if result is None:
+        result = get_pipeline(chosen_id, player_model_id=player_model_id).analyze_video(video_path, out_json)
 
     summary = compute_match_summary(result["timeline"], fps=result["fps"])
     jitter_px = compute_temporal_jitter_px(result["timeline"])
@@ -412,6 +479,8 @@ def run_analysis_for_video(filename: str, model_id: str, use_cache: bool = False
     return {
         "model_id": chosen_id,
         "model_label": MODEL_REGISTRY[chosen_id]["label"],
+        "player_model": result.get("player_model"),
+        "timings": result.get("timings"),
         "schema": result.get("schema", "native33"),
         "filename": filename,
         "video_url": f"http://127.0.0.1:8000/uploads/{quote(playable)}",
@@ -427,7 +496,12 @@ def run_analysis_for_video(filename: str, model_id: str, use_cache: bool = False
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "device": OV_DEVICE, "models": get_available_models()}
+    return {
+        "status": "ok",
+        "device": OV_DEVICE,
+        "models": get_available_models(),
+        "player_models": get_available_player_models(),
+    }
 
 
 @app.get("/api/models")
@@ -436,6 +510,7 @@ def list_models():
     playable = ensure_browser_playable_video(default_file) if default_file else None
     return {
         "models": get_available_models(),
+        "player_models": get_available_player_models(),
         "videos": list_available_videos(),
         "default_video": {
             "filename": default_file,
@@ -458,12 +533,13 @@ def select_existing_video(filename: str = Query(...)):
 async def analyze_uploaded_match(
     file: UploadFile = File(...),
     model_id: str = Query(default="model_D"),
+    player_model_id: str = Query(default="auto"),
 ):
     video_path = os.path.join(UPLOADS_DIR, file.filename)
     with open(video_path, "wb") as buf:
         shutil.copyfileobj(file.file, buf)
 
-    res = run_analysis_for_video(file.filename, model_id, use_cache=False)
+    res = run_analysis_for_video(file.filename, model_id, use_cache=False, player_model_id=player_model_id)
     res.pop("result_obj", None)
     return res
 
@@ -472,9 +548,10 @@ async def analyze_uploaded_match(
 def analyze_existing_match(
     filename: str = Query(...),
     model_id: str = Query(default="model_D"),
+    player_model_id: str = Query(default="auto"),
 ):
     ensure_default_video()
-    res = run_analysis_for_video(filename, model_id, use_cache=False)
+    res = run_analysis_for_video(filename, model_id, use_cache=False, player_model_id=player_model_id)
     res.pop("result_obj", None)
     return res
 

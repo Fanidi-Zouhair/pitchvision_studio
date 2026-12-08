@@ -44,6 +44,9 @@ dataset_hub/PnLCalib_teacher/
 dataset_hub/aug_presets_preview/
 dataset_hub/combined_dataset_stats.json
 dataset_hub2/
+dataset_hub_players/data/
+dataset_hub_players/data_videos/
+dataset_hub_players/labels_person_only/
 benchmark_suite/clips_short/
 benchmark_suite/clips_lowres/
 benchmark_suite/clips_long/

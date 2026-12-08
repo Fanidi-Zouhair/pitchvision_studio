@@ -299,6 +299,12 @@ def convert_one(model_id, arch, pth_path):
         state = ckpt["state_dict"] if (isinstance(ckpt, dict) and "state_dict" in ckpt) else ckpt
         net = PitchVisionV2Net(backbone_name=bb_name, num_kpts=NUM_KPTS).eval()
         net.load_state_dict(state)
+        try:
+            from timm.utils import reparameterize_model
+            net = reparameterize_model(net).eval()
+            print("  [FUSE] Applied structural re-parameterization (RepViT multi-branch -> single conv)")
+        except Exception as e:
+            print(f"  [WARN] RepViT fusion skipped: {e}")
 
         dummy = torch.rand(1, 3, V2_IMG_H, V2_IMG_W)
         torch.onnx.export(
