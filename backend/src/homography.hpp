@@ -253,10 +253,10 @@ public:
     std::string schema;
     const std::unordered_map<int, std::pair<double, double>>* coords_map;
     float min_conf = 0.45f;
-    float fallback_conf = 0.35f;
+    float fallback_conf = 0.28f;
     double ransac_px_thresh = 22.0;
     double max_reproj_px = 26.0;
-    size_t max_hold_frames = 14;
+    size_t max_hold_frames = 16;
     bool has_h = false;
     Mat3 h_p2i;
     Mat3 h_i2p;
@@ -625,9 +625,40 @@ public:
                     for (double& v : hb.m) v *= s;
                     Mat3 inv;
                     if (is_valid_homography(hb, last_inlier_pitch) && hb.inverse(inv)) {
+                        // Temporal-prior keypoint verification & refinement
+                        double agree_thr = 28.0 * px_scale;
+                        std::vector<std::pair<double, double>> ap, ai;
+                        std::vector<double> ac;
+                        double err_sum = 0.0;
+                        for (const auto& [kid, kv] : kpts) {
+                            auto cit = coords_map->find(kid);
+                            if (cit == coords_map->end() || kv.conf < fallback_conf) continue;
+                            double px, py;
+                            if (project_pt(hb, cit->second.first, cit->second.second, px, py)) {
+                                double e = std::hypot(px - kv.x, py - kv.y);
+                                if (e <= agree_thr) {
+                                    ap.push_back(cit->second);
+                                    ai.emplace_back(kv.x, kv.y);
+                                    ac.push_back(kv.conf);
+                                    err_sum += e;
+                                }
+                            }
+                        }
+                        if (ap.size() >= 4 && is_non_collinear(ap.data(), ap.size())) {
+                            Mat3 hr = refine_huber_irls(hb, ap, ai, ac, px_scale);
+                            Mat3 hr_inv;
+                            if (is_valid_homography(hr, ap) && hr.inverse(hr_inv)) {
+                                h_p2i = hr;
+                                h_i2p = hr_inv;
+                                last_inlier_pitch = ap;
+                                hold_count = 0;
+                                return {"OK", ap.size(), err_sum / static_cast<double>(ap.size()), std::move(ap)};
+                            }
+                        }
                         h_p2i = hb;
                         h_i2p = inv;
-                        return {hold_count <= 6 ? "OK" : "HOLD", 0, 0.0, {}};
+                        size_t ok_limit = (ap.size() >= 2) ? 10 : 6;
+                        return {hold_count <= ok_limit ? "OK" : "HOLD", ap.size(), ap.empty() ? 0.0 : err_sum / static_cast<double>(ap.size()), {}};
                     }
                 }
             }
@@ -678,44 +709,58 @@ inline bool estimate_camera_flow_homography(
     }
     if (sel.size() < 10) return false;
 
-    auto sample = [&](const uint8_t* img, double x, double y) -> double {
-        x = std::clamp(x, 0.0, static_cast<double>(gw - 1));
-        y = std::clamp(y, 0.0, static_cast<double>(gh - 1));
+    // Build 2x downsampled coarse pyramid level for fast-pan optical flow capture
+    size_t cw = gw / 2, ch = gh / 2;
+    std::vector<uint8_t> prev2(cw * ch), curr2(cw * ch);
+    for (size_t y = 0; y < ch; ++y) {
+        for (size_t x = 0; x < cw; ++x) {
+            size_t r0 = (2 * y) * gw + 2 * x;
+            size_t r1 = (2 * y + 1) * gw + 2 * x;
+            prev2[y * cw + x] = static_cast<uint8_t>((int(prev[r0]) + prev[r0 + 1] + prev[r1] + prev[r1 + 1]) >> 2);
+            curr2[y * cw + x] = static_cast<uint8_t>((int(curr[r0]) + curr[r0 + 1] + curr[r1] + curr[r1 + 1]) >> 2);
+        }
+    }
+
+    auto sample_lvl = [](const uint8_t* img, size_t w, size_t h, double x, double y) -> double {
+        x = std::clamp(x, 0.0, static_cast<double>(w - 1));
+        y = std::clamp(y, 0.0, static_cast<double>(h - 1));
         size_t x0 = static_cast<size_t>(x), y0 = static_cast<size_t>(y);
-        size_t x1 = std::min(x0 + 1, gw - 1), y1 = std::min(y0 + 1, gh - 1);
+        size_t x1 = std::min(x0 + 1, w - 1), y1 = std::min(y0 + 1, h - 1);
         double fx = x - x0, fy = y - y0;
-        double top = img[y0 * gw + x0] * (1.0 - fx) + img[y0 * gw + x1] * fx;
-        double bot = img[y1 * gw + x0] * (1.0 - fx) + img[y1 * gw + x1] * fx;
+        double top = img[y0 * w + x0] * (1.0 - fx) + img[y0 * w + x1] * fx;
+        double bot = img[y1 * w + x0] * (1.0 - fx) + img[y1 * w + x1] * fx;
         return top * (1.0 - fy) + bot * fy;
     };
 
-    auto lk = [&](const uint8_t* i0, const uint8_t* i1, double x0, double y0, double& ox, double& oy) -> bool {
+    auto lk_lvl = [&](const uint8_t* i0, const uint8_t* i1, size_t w, size_t h,
+                      double x0, double y0, double ivx, double ivy, double max_disp,
+                      double& ovx, double& ovy) -> bool {
         double gxx = 0, gyy = 0, gxy = 0;
         double gxs[121], gys[121], i0s[121];
         int k = 0;
         for (int dy = -5; dy <= 5; ++dy) {
             for (int dx = -5; dx <= 5; ++dx) {
                 double px = x0 + dx, py = y0 + dy;
-                if (px < 1.0 || py < 1.0 || px >= gw - 2 || py >= gh - 2) return false;
-                double gx = 0.5 * (sample(i0, px + 1, py) - sample(i0, px - 1, py));
-                double gy = 0.5 * (sample(i0, px, py + 1) - sample(i0, px, py - 1));
+                if (px < 1.0 || py < 1.0 || px >= w - 2 || py >= h - 2) return false;
+                double gx = 0.5 * (sample_lvl(i0, w, h, px + 1, py) - sample_lvl(i0, w, h, px - 1, py));
+                double gy = 0.5 * (sample_lvl(i0, w, h, px, py + 1) - sample_lvl(i0, w, h, px, py - 1));
                 gxx += gx * gx; gyy += gy * gy; gxy += gx * gy;
-                gxs[k] = gx; gys[k] = gy; i0s[k] = sample(i0, px, py);
+                gxs[k] = gx; gys[k] = gy; i0s[k] = sample_lvl(i0, w, h, px, py);
                 ++k;
             }
         }
         double det = gxx * gyy - gxy * gxy;
         if (det < 1e-2) return false;
         double idet = 1.0 / det;
-        double vx = 0, vy = 0;
+        double vx = ivx, vy = ivy;
         for (int it = 0; it < 8; ++it) {
             double bx = 0, by = 0;
             k = 0;
             for (int dy = -5; dy <= 5; ++dy) {
                 for (int dx = -5; dx <= 5; ++dx) {
                     double qx = x0 + dx + vx, qy = y0 + dy + vy;
-                    if (qx < 0 || qy < 0 || qx >= gw - 1 || qy >= gh - 1) return false;
-                    double d = sample(i1, qx, qy) - i0s[k];
+                    if (qx < 0 || qy < 0 || qx >= w - 1 || qy >= h - 1) return false;
+                    double d = sample_lvl(i1, w, h, qx, qy) - i0s[k];
                     bx -= gxs[k] * d;
                     by -= gys[k] * d;
                     ++k;
@@ -725,8 +770,22 @@ inline bool estimate_camera_flow_homography(
             double dvy = (-gxy * bx + gxx * by) * idet;
             vx += dvx; vy += dvy;
             if (std::hypot(dvx, dvy) < 0.03) break;
-            if (std::hypot(vx, vy) > 18.0) return false;
+            if (std::hypot(vx, vy) > max_disp) return false;
         }
+        ovx = vx; ovy = vy;
+        return true;
+    };
+
+    auto lk = [&](const uint8_t* i0, const uint8_t* i1, const uint8_t* c0, const uint8_t* c1,
+                  double x0, double y0, double& ox, double& oy) -> bool {
+        double cvx = 0.0, cvy = 0.0;
+        if (cw >= 16 && ch >= 12) {
+            if (!lk_lvl(c0, c1, cw, ch, x0 * 0.5, y0 * 0.5, 0.0, 0.0, 18.0, cvx, cvy)) {
+                cvx = 0.0; cvy = 0.0;
+            }
+        }
+        double vx = 0.0, vy = 0.0;
+        if (!lk_lvl(i0, i1, gw, gh, x0, y0, cvx * 2.0, cvy * 2.0, 36.0, vx, vy)) return false;
         ox = x0 + vx; oy = y0 + vy;
         return true;
     };
@@ -735,7 +794,9 @@ inline bool estimate_camera_flow_homography(
     std::vector<std::pair<double, double>> p0, p1;
     for (const auto& [x0, y0] : sel) {
         double x1, y1, xb, yb;
-        if (lk(prev, curr, x0, y0, x1, y1) && lk(curr, prev, x1, y1, xb, yb) && std::hypot(x0 - xb, y0 - yb) < 1.8) {
+        if (lk(prev, curr, prev2.data(), curr2.data(), x0, y0, x1, y1) &&
+            lk(curr, prev, curr2.data(), prev2.data(), x1, y1, xb, yb) &&
+            std::hypot(x0 - xb, y0 - yb) < 2.0) {
             p0.emplace_back(x0 * isx, y0 * isy);
             p1.emplace_back(x1 * isx, y1 * isy);
         }

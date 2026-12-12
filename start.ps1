@@ -1,4 +1,4 @@
-﻿# PitchVision Studio v5.0 — Root Launcher (C++20 Hybrid Backend + Obsidian SolidJS Frontend)
+# PitchVision Studio v5.0 — Root Launcher (C++20 Hybrid Backend + Obsidian SolidJS Frontend)
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $exe  = Join-Path $root "backend\build\pitchvision-best.exe"

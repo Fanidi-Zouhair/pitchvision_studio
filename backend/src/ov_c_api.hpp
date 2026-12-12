@@ -129,10 +129,19 @@ struct OvApi {
 
     static fs::path find_libs_dir() {
         std::error_code ec;
+        // 1. Portable bundle next to executable (zero Python/OpenVINO install required!)
+        wchar_t exe_buf[MAX_PATH];
+        if (GetModuleFileNameW(nullptr, exe_buf, MAX_PATH) > 0) {
+            fs::path exe_dir = fs::path(exe_buf).parent_path();
+            if (fs::exists(exe_dir / "ov_libs" / "openvino_c.dll", ec)) return exe_dir / "ov_libs";
+            if (fs::exists(exe_dir / "openvino_c.dll", ec)) return exe_dir;
+        }
+        // 2. Explicit env override
         if (const char* env = std::getenv("OPENVINO_LIB_DIR")) {
             fs::path p(env);
             if (fs::exists(p / "openvino_c.dll", ec)) return p;
         }
+        // 3. Python site-packages fallback
         const char* home = std::getenv("USERPROFILE");
         fs::path hp = home ? fs::path(home) : fs::path(R"(C:\Users\hp)");
         const char* cands[] = {
@@ -145,7 +154,7 @@ struct OvApi {
             fs::path p = hp / rel;
             if (fs::exists(p / "openvino_c.dll", ec)) return p;
         }
-        throw std::runtime_error("Could not locate openvino_c.dll. Set OPENVINO_LIB_DIR.");
+        throw std::runtime_error("Could not locate openvino_c.dll. Place OpenVINO DLLs in ./ov_libs or set OPENVINO_LIB_DIR.");
     }
 
     static std::shared_ptr<OvApi> instance() {
@@ -466,6 +475,9 @@ inline std::vector<AcceleratorEngine> compile_work_stealing_engines(
     };
     std::vector<AcceleratorEngine> engines;
     std::string dev = req_device;
+    if (const char* env_dev = std::getenv("PITCHVISION_DEVICE")) {
+        if (*env_dev) dev = env_dev;
+    }
     std::transform(dev.begin(), dev.end(), dev.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
 
     if (dev == "GPU" || dev == "AUTO" || dev == "MULTI") {

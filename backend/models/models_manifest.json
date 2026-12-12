@@ -1,0 +1,66 @@
+{
+  "version": "v5.1.0",
+  "generated_utc": "2026-12-12T03:22:03Z",
+  "models": [
+    {
+      "file": "model_F1_fused_fp16.xml",
+      "size_bytes": 540914,
+      "size_mb": 0.52,
+      "sha256": "6a028ff04eec3ff6c1c4144840d10e8575033a4e369014116cfff0da8f31e532"
+    },
+    {
+      "file": "model_F1_fused_fp16.bin",
+      "size_bytes": 11826312,
+      "size_mb": 11.28,
+      "sha256": "5d77c979fa9e5ae591f7ea8192131618e98e9668068a3278018df7cfdc0f75bc"
+    },
+    {
+      "file": "pvdet_A1_fused_int8.xml",
+      "size_bytes": 1211140,
+      "size_mb": 1.16,
+      "sha256": "3c3d669aac6869c229c2de8350bf07ca2cef6f7520102ba1e9814d0105fe289a"
+    },
+    {
+      "file": "pvdet_A1_fused_int8.bin",
+      "size_bytes": 6152286,
+      "size_mb": 5.87,
+      "sha256": "159246a1ad22619442738de090062a03193fea2d63d70521a0a94d367eb0370f"
+    },
+    {
+      "file": "pvdet_A1_fused_fp16.xml",
+      "size_bytes": 672761,
+      "size_mb": 0.64,
+      "sha256": "8afa8b6b0235ad753ccb852c2c0a09bf3906fdfa33ec01e212081e7d6d6ffbdd"
+    },
+    {
+      "file": "pvdet_A1_fused_fp16.bin",
+      "size_bytes": 11467982,
+      "size_mb": 10.94,
+      "sha256": "013d70150936cc90f3eb7b12f2f9f7445d8817e458cbe9e9c463c4032cad8a8d"
+    },
+    {
+      "file": "model_F1_fused_int8.xml",
+      "size_bytes": 997975,
+      "size_mb": 0.95,
+      "sha256": "79df0dfcdb874341af69bfec2ce4683b72faf02a871e4e8c02fb0a2bb9380c7f"
+    },
+    {
+      "file": "model_F1_fused_int8.bin",
+      "size_bytes": 6277144,
+      "size_mb": 5.99,
+      "sha256": "656f1075e1f8a2294bce6f053b6ffdc9e886519212b7c9f360fef96ff9210b65"
+    },
+    {
+      "file": "model_D_fp16.xml",
+      "size_bytes": 301888,
+      "size_mb": 0.29,
+      "sha256": "321e53265ba250f7b076d6c1287b6ae6af70b4ddb821a79fc604da46710426b3"
+    },
+    {
+      "file": "model_D_fp16.bin",
+      "size_bytes": 7401508,
+      "size_mb": 7.06,
+      "sha256": "af614c95e65d9a427d94538cbcdd40e6028f7884a519ce89b895294ca9284f9b"
+    }
+  ]
+}

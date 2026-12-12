@@ -32,8 +32,14 @@ ENV/
 *.onnx.data
 *.zip
 backend/models/*.bin
+!backend/models/model_F1_fused_fp16.bin
+!backend/models/model_F1_fused_int8.bin
+!backend/models/pvdet_A1_fused_int8.bin
+!backend/models/pvdet_A1_fused_fp16.bin
+!backend/models/model_D_fp16.bin
 backend/models/*.onnx.data
 backend/models/.ov_cache/
+dist_release/
 checkpoints/
 training_runs/
 
