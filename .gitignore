@@ -78,3 +78,24 @@ frontend/dist/
 *.swo
 .DS_Store
 Thumbs.db
+
+# Native C++ / Rust / Zig / Flutter / Tauri build outputs & binaries
+*.exe
+*.dll
+*.obj
+*.o
+*.a
+*.lib
+*.pdb
+target/
+.zig-cache/
+zig-out/
+.dart_tool/
+backend/build/
+cpp/backend/build/
+best_pitchvision/backend/build/
+desktop/src-tauri/target/
+desktop_apps/
+zig_flutter/frontend/build/
+python/frontend/node_modules/
+python/frontend/dist/

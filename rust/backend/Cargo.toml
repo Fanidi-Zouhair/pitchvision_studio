@@ -1,0 +1,29 @@
+[package]
+name = "pitchvision-backend"
+version = "0.4.0"
+edition = "2021"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = false
+
+[dependencies]
+anyhow = "1"
+axum = { version = "0.7", features = ["multipart"] }
+crossbeam-channel = "0.5"
+dirs = "5"
+futures-util = "0.3"
+libloading = "0.8"
+nalgebra = "0.33"
+once_cell = "1.20"
+rand = "0.8"
+rayon = "1.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.6", features = ["cors", "fs"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+urlencoding = "2"
