@@ -234,33 +234,33 @@ struct PlayerModelEntry {
 
 inline const std::vector<ModelEntry>& model_registry() {
     static const std::vector<ModelEntry> reg = {
-        {"ensemble_F", "🔥 Ensemble F (F1+F2+F3) — Consensus Famille F (5K • Anti-Jitter)", true, "",
+        {"ensemble_F", "🔥 Nexus F — Ensemble (F1+F2+F3 • 5K • Anti-Jitter)", true, "",
          {{"model_F3_fp16.xml", 1.5f}, {"model_F2_fp16.xml", 1.3f}, {"model_F1_fp16.xml", 1.0f}}},
-        {"model_F1_int8", "⚡ Model F1 INT8 — RepViT-M0.9 + FPN + SafeGAU (NNCF INT8 • Ultra-Fast)", false, "model_F1_fused_int8.xml", {}},
-        {"model_F1", "🆕 Model F1 — RepViT-M0.9 + FPN + SafeGAU (5K • 512×288)", false, "model_F1_fp16.xml", {}},
-        {"model_F2", "🆕 Model F2 — RepViT-M1.5 + FPN + SafeGAU (5K • 512×288)", false, "model_F2_fp16.xml", {}},
-        {"model_F3", "🆕 Model F3 — ConvNeXt-Tiny + FPN + SafeGAU (5K • 512×288)", false, "model_F3_fp16.xml", {}},
-        {"ensemble_ABCDE", "🔥 Ensemble (A+B+C+D+E) — Consensus 5 Modèles (Anti-Jitter Max)", true, "",
+        {"model_F1_int8", "⚡ Horizon Lite INT8 — RepViT-M0.9 + FPN + SafeGAU (NNCF INT8 • Ultra-Fast)", false, "model_F1_fused_int8.xml", {}},
+        {"model_F1", "Horizon Lite — RepViT-M0.9 + FPN + SafeGAU (5K • 512×288)", false, "model_F1_fp16.xml", {}},
+        {"model_F2", "Horizon Pro — RepViT-M1.5 + FPN + SafeGAU (5K • 512×288)", false, "model_F2_fp16.xml", {}},
+        {"model_F3", "Horizon Max — ConvNeXt-Tiny + FPN + SafeGAU (5K • 512×288)", false, "model_F3_fp16.xml", {}},
+        {"ensemble_ABCDE", "🔥 Atlas 5 — Ensemble (A+B+C+D+E • Anti-Jitter Max)", true, "",
          {{"model_E_fp16.xml", 1.8f}, {"model_D_fp16.xml", 1.3f}, {"model_A_fp16.xml", 1.0f},
           {"model_B_fp16.xml", 1.0f}, {"model_C_fp16.xml", 1.0f}}},
-        {"ensemble_EDA", "⚡ Ensemble Rapide (E+D+A) — 3 Architectures (RepViT+SimCC+ResNet)", true, "",
+        {"ensemble_EDA", "⚡ Atlas 3 — Ensemble Rapide (E+D+A • RepViT+SimCC+ResNet)", true, "",
          {{"model_E_fp16.xml", 1.8f}, {"model_D_fp16.xml", 1.2f}, {"model_A_fp16.xml", 1.0f}}},
-        {"model_E", "Model E — V2 Master RepViT-M0.9 + FPN + SafeGAU (512×288)", false, "model_E_fp16.xml", {}},
-        {"model_D", "Model D — SimCC 1D (3.7M • Ultra-Fast)", false, "model_D_fp16.xml", {}},
-        {"model_A", "Model A — ResNet34 Pure Vision (23.7M)", false, "model_A_fp16.xml", {}},
-        {"model_B", "Model B — ResNet34 Mask + Soft Math (23.7M)", false, "model_B_fp16.xml", {}},
-        {"model_C", "Model C — ResNet34 Heatmap + Heavy Math (23.7M)", false, "model_C_fp16.xml", {}},
-        {"legacy_39", "Legacy — Pro 320 (Old 39-pt Model)", false, "best_pose_pro_320_fp16.xml", {}},
+        {"model_E", "FieldCore E — V2 Master RepViT-M0.9 + FPN + SafeGAU (512×288)", false, "model_E_fp16.xml", {}},
+        {"model_D", "Pulse D — SimCC 1D (3.7M • Ultra-Fast)", false, "model_D_fp16.xml", {}},
+        {"model_A", "GridEye A — ResNet34 Pure Vision (23.7M)", false, "model_A_fp16.xml", {}},
+        {"model_B", "GridEye B — ResNet34 Mask + Soft Math (23.7M)", false, "model_B_fp16.xml", {}},
+        {"model_C", "GridEye C — ResNet34 Heatmap + Heavy Math (23.7M)", false, "model_C_fp16.xml", {}},
+        {"legacy_39", "Legacy Pro 320 — Old 39-pt Model", false, "best_pose_pro_320_fp16.xml", {}},
     };
     return reg;
 }
 
 inline const std::vector<PlayerModelEntry>& player_model_registry() {
     static const std::vector<PlayerModelEntry> reg = {
-        {"pvdet_A1_int8", "🚀 PVDet-A1 INT8 (RepViT-M0.9 • 960×544 • NNCF INT8)", {"pvdet_A1_fused_int8.xml"}},
-        {"pvdet_A2", "⚽ PVDet-A2 (RepViT-M1.5 • 960×544)", {"pvdet_A2_fused_fp16.xml", "pvdet_A2_fp16.xml"}},
-        {"pvdet_A1", "⚡ PVDet-A1 (RepViT-M0.9 • 960×544)", {"pvdet_A1_fused_fp16.xml", "pvdet_A1_fp16.xml"}},
-        {"pvdet_A3", "🎯 PVDet-A3 (ConvNeXt-Tiny • 960×544)", {"pvdet_A3_fused_fp16.xml", "pvdet_A3_fp16.xml"}},
+        {"pvdet_A1_int8", "🚀 Nexus Lite INT8 — RepViT-M0.9 • 960×544 (NNCF INT8)", {"pvdet_A1_fused_int8.xml"}},
+        {"pvdet_A2", "⚽ Nexus Pro — RepViT-M1.5 • 960×544", {"pvdet_A2_fused_fp16.xml", "pvdet_A2_fp16.xml"}},
+        {"pvdet_A1", "⚡ Nexus Lite — RepViT-M0.9 • 960×544", {"pvdet_A1_fused_fp16.xml", "pvdet_A1_fp16.xml"}},
+        {"pvdet_A3", "🎯 Nexus Max — ConvNeXt-Tiny • 960×544", {"pvdet_A3_fused_fp16.xml", "pvdet_A3_fp16.xml"}},
     };
     return reg;
 }
